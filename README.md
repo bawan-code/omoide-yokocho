@@ -63,7 +63,7 @@ ionic serve
 
 Die App läuft danach unter <http://localhost:8100>. Alternativ `npm start` (Port 4200).
 
-Kompass und Vibration brauchen echte Sensoren. Im Browser auf dem Desktop zeigt die App deshalb einen festen Norden an. Den Standort kann man in den Chrome DevTools unter **Sensors** simulieren.
+Kompass und Vibration brauchen echte Sensoren. Im Browser auf dem Desktop zeigt die App deshalb einen festen Norden an. Standort und Ausrichtung lassen sich in den Chrome DevTools unter **More tools → Sensors** simulieren (Location bzw. Orientation). Eine Notiz lässt sich nur innerhalb von 25 m öffnen: zum Testen eine Notiz erstellen und danach den simulierten Standort verschieben.
 
 ### PWA
 
@@ -114,6 +114,8 @@ omoide-yokocho/
 │   └── schema.sql               # Tabelle, Bucket, RLS-Policies
 ├── src/
 │   ├── app/
+│   │   ├── components/
+│   │   │   └── compass/         # Kompass (SVG) mit den Notizen als Punkte
 │   │   ├── models/              # Datenmodelle (Note)
 │   │   ├── pages/
 │   │   │   ├── compass/         # Startseite (Tab)
@@ -126,9 +128,10 @@ omoide-yokocho/
 │   │   │   ├── notes.service.ts       # CRUD und Medien-Upload (Supabase)
 │   │   │   ├── notes-store.service.ts # Notizen des aktuellen Benutzers, von allen Seiten geteilt
 │   │   │   ├── settings.service.ts    # Einstellungen (Capacitor Preferences)
-│   │   │   └── location.service.ts    # Standort (Capacitor Geolocation)
+│   │   │   ├── location.service.ts    # Standort (Capacitor Geolocation), pausiert im Hintergrund
+│   │   │   └── heading.service.ts     # Blickrichtung (Magnetometer + Beschleunigungssensor)
 │   │   ├── tabs/                # Tab-Leiste und Routen der Tabs
-│   │   ├── utils/               # Hilfsfunktionen
+│   │   ├── utils/               # Hilfsfunktionen (geo.ts: Distanz, Richtung, Entsperr-Radius)
 │   │   └── app.routes.ts        # Routen der Unterseiten
 │   ├── environments/            # Konfiguration (inkl. generierter supabase.config.ts)
 │   ├── testing/                 # Test-Hilfen (Fake-NotesService)
