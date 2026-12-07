@@ -1,11 +1,24 @@
-import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import type { Note, NoteUpdate } from '../models/note.model';
 import { errorMessage } from '../utils/error-message';
+import { bearingDegrees, distanceMeters, UNLOCK_RADIUS_M } from '../utils/geo';
 
 import type { GeoPosition } from './location.service';
+import { LocationService } from './location.service';
 import { NotesService } from './notes.service';
 import { SettingsService } from './settings.service';
+
+/** A note together with where it lies from the current position. */
+export interface LocatedNote {
+  note: Note;
+  /** Distance in metres, `null` while the own position is unknown. */
+  distance: number | null;
+  /** Direction in degrees from north, `null` while the own position is unknown. */
+  bearing: number | null;
+  /** Content may be shown: the user is within the unlock radius. */
+  unlocked: boolean;
+}
 
 /**
  * Holds the notes of the current user so that all pages share the same data.
@@ -15,6 +28,7 @@ import { SettingsService } from './settings.service';
 export class NotesStore {
   private readonly api = inject(NotesService);
   private readonly settings = inject(SettingsService);
+  private readonly location = inject(LocationService);
 
   private readonly _notes = signal<Note[]>([]);
   private readonly _loading = signal(false);
@@ -23,6 +37,30 @@ export class NotesStore {
   readonly notes = this._notes.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
+
+  /** All notes with distance, direction and lock state, updated with every new position. */
+  readonly located = computed<LocatedNote[]>(() => {
+    const position = this.location.position();
+    return this._notes().map((note) => {
+      if (!position) return { note, distance: null, bearing: null, unlocked: false };
+      const distance = distanceMeters(position, note);
+      return { note, distance, bearing: bearingDegrees(position, note), unlocked: distance <= UNLOCK_RADIUS_M };
+    });
+  });
+
+  /** The closest note, `null` if there are no notes or the position is unknown. */
+  readonly nearest = computed<LocatedNote | null>(() =>
+    this.located().reduce<LocatedNote | null>(
+      (closest, item) =>
+        item.distance !== null && (closest === null || item.distance < closest.distance!) ? item : closest,
+      null,
+    ),
+  );
+
+  /** Lookup of a located note by id. */
+  locatedById(id: string): LocatedNote | undefined {
+    return this.located().find((item) => item.note.id === id);
+  }
 
   constructor() {
     effect(() => {

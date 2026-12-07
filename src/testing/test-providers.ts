@@ -1,8 +1,11 @@
 import type { EnvironmentProviders, Provider } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 
 import type { Note } from '../app/models/note.model';
+import type { GeoPosition } from '../app/services/location.service';
+import { LocationService } from '../app/services/location.service';
 import { NotesService } from '../app/services/notes.service';
 
 export const TEST_NOTE: Note = {
@@ -17,6 +20,11 @@ export const TEST_NOTE: Note = {
   media_type: null,
 };
 
+/** Exactly at the test note. */
+export const AT_TEST_NOTE: GeoPosition = { latitude: TEST_NOTE.latitude, longitude: TEST_NOTE.longitude, accuracy: 5 };
+/** About 111 m north of the test note. */
+export const AWAY_FROM_TEST_NOTE: GeoPosition = { ...AT_TEST_NOTE, latitude: TEST_NOTE.latitude + 0.001 };
+
 /** NotesService replacement so unit tests never call Supabase. */
 export const fakeNotesService: Partial<NotesService> = {
   getNotes: async () => [TEST_NOTE],
@@ -26,9 +34,20 @@ export const fakeNotesService: Partial<NotesService> = {
   deleteNote: async () => undefined,
 };
 
-/** Providers every page test needs: router, Ionic and the fake NotesService. */
+/** LocationService replacement: no GPS, the test sets the position. */
+@Injectable()
+export class FakeLocationService {
+  readonly position = signal<GeoPosition | null>(null);
+  readonly error = signal<string | null>(null);
+  start = async (): Promise<void> => undefined;
+  retry = async (): Promise<void> => undefined;
+  getCurrentPosition = async (): Promise<GeoPosition> => this.position() ?? AT_TEST_NOTE;
+}
+
+/** Providers every page test needs: router, Ionic, fake NotesService and fake LocationService. */
 export const testProviders: (Provider | EnvironmentProviders)[] = [
   provideRouter([]),
   provideIonicAngular(),
   { provide: NotesService, useValue: fakeNotesService },
+  { provide: LocationService, useClass: FakeLocationService },
 ];
