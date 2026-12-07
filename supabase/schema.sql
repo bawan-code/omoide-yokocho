@@ -28,6 +28,10 @@ create index if not exists notes_author_idx on public.notes (author);
 -- ---------------------------------------------------------------------------
 alter table public.notes enable row level security;
 
+-- Newer Supabase projects no longer grant table access to the API roles
+-- automatically, so the anon role needs explicit privileges. RLS still applies.
+grant select, insert, update, delete on table public.notes to anon;
+
 drop policy if exists "notes_select" on public.notes;
 drop policy if exists "notes_insert" on public.notes;
 drop policy if exists "notes_update" on public.notes;
