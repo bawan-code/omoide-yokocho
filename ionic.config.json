@@ -1,0 +1,7 @@
+{
+  "name": "omoide-yokocho",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
