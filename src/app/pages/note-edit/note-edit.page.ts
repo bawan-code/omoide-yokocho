@@ -6,8 +6,10 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonInput,
   IonItem,
+  IonLabel,
   IonList,
   IonNote,
   IonSpinner,
@@ -17,6 +19,8 @@ import {
   NavController,
   ToastController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { lockClosed } from 'ionicons/icons';
 
 import { LocationService } from '../../services/location.service';
 import { NotesStore } from '../../services/notes-store.service';
@@ -43,6 +47,8 @@ export const TITLE_MAX_LENGTH = 100;
     IonButton,
     IonSpinner,
     IonNote,
+    IonIcon,
+    IonLabel,
   ],
 })
 export class NoteEditPage implements OnInit {
@@ -61,6 +67,18 @@ export class NoteEditPage implements OnInit {
   protected readonly saving = signal(false);
   protected readonly loading = signal(false);
   protected readonly canSave = computed(() => this.title().trim().length > 0 && !this.saving() && !this.loading());
+  /**
+   * When editing a note away from its place, only the title may be changed:
+   * the content stays hidden, just like on the detail page.
+   */
+  protected readonly contentLocked = computed(() => {
+    const id = this.id();
+    return !!id && !this.store.locatedById(id)?.unlocked;
+  });
+
+  constructor() {
+    addIcons({ lockClosed });
+  }
 
   async ngOnInit(): Promise<void> {
     const id = this.id();
@@ -86,7 +104,7 @@ export class NoteEditPage implements OnInit {
     this.saving.set(true);
     try {
       if (id) {
-        await this.store.update(id, { title, content });
+        await this.store.update(id, this.contentLocked() ? { title } : { title, content });
         await this.showToast('Änderungen gespeichert');
         this.nav.back();
       } else {

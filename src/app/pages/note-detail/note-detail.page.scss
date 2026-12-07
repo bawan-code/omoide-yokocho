@@ -5,7 +5,44 @@
 
 .muted {
   color: var(--ion-color-medium);
-  font-style: italic;
+}
+
+.hint {
+  padding: 0 20px;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+}
+
+.unlocked ion-card-subtitle ion-icon {
+  vertical-align: -2px;
+  color: var(--ion-color-primary);
+}
+
+.locked ion-card-content {
+  padding: 32px 20px 20px;
+  text-align: center;
+}
+
+.lock {
+  font-size: 48px;
+  color: var(--ion-color-tertiary);
+}
+
+.remaining {
+  margin: 8px 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--ion-text-color);
+}
+
+ion-progress-bar {
+  height: 8px;
+  margin: 16px 0;
+  border-radius: 4px;
+}
+
+.actions {
+  padding: 0 16px;
 }
 
 .center {

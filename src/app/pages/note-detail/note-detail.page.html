@@ -15,11 +15,13 @@
 </ion-header>
 
 <ion-content>
-  @if (note(); as note) {
-  <!-- Locked state (distance, lock) follows in step 2 -->
-  <ion-card>
+  @if (note(); as note) { @if (unlocked()) {
+  <ion-card class="unlocked">
     <ion-card-header>
-      <ion-card-subtitle>{{ note.created_at | date: 'dd.MM.yyyy, HH:mm' }}</ion-card-subtitle>
+      <ion-card-subtitle>
+        <ion-icon name="lock-open" aria-hidden="true"></ion-icon>
+        Entsperrt · {{ note.created_at | date: 'dd.MM.yyyy, HH:mm' }}
+      </ion-card-subtitle>
     </ion-card-header>
     <ion-card-content>
       @if (note.content) {
@@ -29,7 +31,25 @@
       }
     </ion-card-content>
   </ion-card>
-  } @else if (error(); as error) {
+  <p class="hint">Entfernst du dich über {{ unlockRadius }} m, wird der Inhalt wieder verborgen.</p>
+  } @else {
+  <ion-card class="locked">
+    <ion-card-content>
+      <ion-icon class="lock" name="lock-closed" aria-hidden="true"></ion-icon>
+      @if (distance() !== null) {
+      <p class="remaining">noch {{ remaining() }}</p>
+      <p class="muted">Diese Erinnerung öffnet sich erst, wenn du wieder dort bist.</p>
+      <ion-progress-bar [value]="progress()" aria-label="Annäherung an die Erinnerung"></ion-progress-bar>
+      } @else {
+      <p class="muted">Standort wird ermittelt …</p>
+      }
+      <p class="muted">Erstellt am {{ note.created_at | date: 'dd.MM.yyyy' }}</p>
+    </ion-card-content>
+  </ion-card>
+  <div class="actions">
+    <ion-button expand="block" fill="outline" routerLink="/tabs/compass">Auf dem Kompass zeigen</ion-button>
+  </div>
+  } } @else if (error(); as error) {
   <ion-text color="danger"><p class="center">Notiz konnte nicht geladen werden: {{ error }}</p></ion-text>
   } @else {
   <div class="center"><ion-spinner></ion-spinner></div>

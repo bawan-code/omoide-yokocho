@@ -23,12 +23,13 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { createOutline, trashOutline } from 'ionicons/icons';
+import { createOutline, lockClosed, lockOpen, trashOutline } from 'ionicons/icons';
 
 import type { Note } from '../../models/note.model';
 import { NotesStore } from '../../services/notes-store.service';
 import { SettingsService } from '../../services/settings.service';
 import { errorMessage } from '../../utils/error-message';
+import { formatDistance } from '../../utils/geo';
 
 @Component({
   selector: 'app-notes',
@@ -60,9 +61,10 @@ export class NotesPage {
   protected readonly settings = inject(SettingsService);
   private readonly alert = inject(AlertController);
   private readonly toast = inject(ToastController);
+  protected readonly formatDistance = formatDistance;
 
   constructor() {
-    addIcons({ createOutline, trashOutline });
+    addIcons({ createOutline, lockClosed, lockOpen, trashOutline });
   }
 
   async refresh(event: RefresherCustomEvent): Promise<void> {

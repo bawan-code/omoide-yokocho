@@ -36,12 +36,21 @@
   </div>
   } @else {
   <ion-list>
-    @for (note of store.notes(); track note.id) {
+    @for (item of store.located(); track item.note.id) { @let note = item.note;
     <ion-item-sliding #sliding>
       <ion-item [routerLink]="['/note', note.id]" [detail]="true">
+        <ion-icon
+          slot="start"
+          [name]="item.unlocked ? 'lock-open' : 'lock-closed'"
+          [color]="item.unlocked ? 'primary' : 'medium'"
+          [attr.aria-label]="item.unlocked ? 'Entsperrt' : 'Gesperrt'"
+        ></ion-icon>
         <ion-label>
           <h2>{{ note.title }}</h2>
-          <p>{{ note.created_at | date: 'dd.MM.yyyy' }}</p>
+          <p>
+            @if (item.distance !== null) {{{ formatDistance(item.distance) }} · } {{ note.created_at | date:
+            'dd.MM.yyyy' }}
+          </p>
         </ion-label>
       </ion-item>
       <ion-item-options side="end">

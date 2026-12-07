@@ -23,6 +23,15 @@
         (ionInput)="title.set($event.detail.value ?? '')"
       ></ion-input>
     </ion-item>
+    @if (contentLocked()) {
+    <ion-item lines="none">
+      <ion-icon slot="start" name="lock-closed" aria-hidden="true"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        <h3>Erinnerung gesperrt</h3>
+        <p>Den Inhalt kannst du nur vor Ort sehen und bearbeiten. Der Titel lässt sich jederzeit ändern.</p>
+      </ion-label>
+    </ion-item>
+    } @else {
     <ion-item>
       <ion-textarea
         label="Erinnerung"
@@ -34,6 +43,7 @@
         (ionInput)="content.set($event.detail.value ?? '')"
       ></ion-textarea>
     </ion-item>
+    }
   </ion-list>
 
   <!-- Photo, video and voice message follow in step 3 -->
