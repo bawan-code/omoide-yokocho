@@ -77,3 +77,5 @@ Thumbs.db
 
 # Environment files
 .env
+# Generated from .env by scripts/set-env.mjs
+/src/environments/supabase.config.ts
