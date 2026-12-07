@@ -90,7 +90,7 @@ In Android Studio:
 
 Eine APK lässt sich per Drag & Drop auf den Emulator installieren.
 
-> ✏️ **TODO:** Prüfen, sobald die Android-Plattform hinzugefügt ist (`ionic cap add android`).
+> ✏️ **TODO:** Signierte APK erstellen und Ablauf prüfen (Schritt 4). Ein Debug-Build (`android/gradlew assembleDebug`) funktioniert bereits.
 
 ## npm-Skripte
 
@@ -106,22 +106,36 @@ Eine APK lässt sich per Drag & Drop auf den Emulator installieren.
 
 ```text
 omoide-yokocho/
+├── android/                     # Android-Projekt (Capacitor)
+├── e2e/                         # End-to-End-Tests (Playwright)
 ├── scripts/
-│   └── set-env.mjs            # .env → supabase.config.ts
+│   └── set-env.mjs              # .env → supabase.config.ts
 ├── supabase/
-│   └── schema.sql             # Tabelle, Bucket, RLS-Policies
+│   └── schema.sql               # Tabelle, Bucket, RLS-Policies
 ├── src/
 │   ├── app/
-│   │   ├── models/            # Datenmodelle (Note)
-│   │   ├── services/          # Supabase-Client, CRUD für Notizen
-│   │   └── ...                # Seiten
-│   ├── environments/          # Konfiguration (inkl. generierter supabase.config.ts)
-│   └── theme/                 # Farben und Dark Mode
+│   │   ├── models/              # Datenmodelle (Note)
+│   │   ├── pages/
+│   │   │   ├── compass/         # Startseite (Tab)
+│   │   │   ├── notes/           # Meine Notizen (Tab): Liste, Bearbeiten, Löschen
+│   │   │   ├── settings/        # Einstellungen (Tab): Benutzername
+│   │   │   ├── note-edit/       # Notiz erstellen (/note/new) und bearbeiten (/note/:id/edit)
+│   │   │   └── note-detail/     # Notiz anzeigen (/note/:id)
+│   │   ├── services/
+│   │   │   ├── supabase.service.ts    # Supabase-Client
+│   │   │   ├── notes.service.ts       # CRUD und Medien-Upload (Supabase)
+│   │   │   ├── notes-store.service.ts # Notizen des aktuellen Benutzers, von allen Seiten geteilt
+│   │   │   ├── settings.service.ts    # Einstellungen (Capacitor Preferences)
+│   │   │   └── location.service.ts    # Standort (Capacitor Geolocation)
+│   │   ├── tabs/                # Tab-Leiste und Routen der Tabs
+│   │   ├── utils/               # Hilfsfunktionen
+│   │   └── app.routes.ts        # Routen der Unterseiten
+│   ├── environments/            # Konfiguration (inkl. generierter supabase.config.ts)
+│   ├── testing/                 # Test-Hilfen (Fake-NotesService)
+│   └── theme/                   # Farben und Dark Mode
 ├── capacitor.config.ts
-└── .env.example               # Vorlage für die Zugangsdaten
+└── .env.example                 # Vorlage für die Zugangsdaten
 ```
-
-> ✏️ **TODO:** Seiten und Komponenten ergänzen, sobald sie umgesetzt sind.
 
 ## Datenbank
 
