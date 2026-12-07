@@ -11,21 +11,65 @@
     </ion-toolbar>
   </ion-header>
 
-  <div class="placeholder">
-    @if (!settings.username()) {
+  @if (!settings.username()) {
+  <div class="message">
     <p>Willkommen! Lege zuerst einen Benutzernamen fest, um Erinnerungen zu hinterlassen.</p>
     <ion-button routerLink="/tabs/settings" fill="outline">Zu den Einstellungen</ion-button>
-    } @else {
-    <!-- The compass with note dots follows in step 2 -->
-    <p>
-      Du hast <strong>{{ store.notes().length }}</strong>
-      {{ store.notes().length === 1 ? 'Erinnerung' : 'Erinnerungen' }} hinterlassen.
-    </p>
-    <p>Tippe auf +, um hier eine neue Erinnerung zu hinterlassen.</p>
-    }
+  </div>
+  } @else if (location.position(); as position) {
+  <div class="info">
+    <span>
+      <ion-icon name="navigate" aria-hidden="true"></ion-icon>
+      {{ position.latitude | number: '1.4-4' }}° N, {{ position.longitude | number: '1.4-4' }}° E
+      <span class="accuracy">± {{ position.accuracy | number: '1.0-0' }} m</span>
+    </span>
+    <span>Blick: {{ headingLabel() }}</span>
   </div>
 
-  @if (settings.username()) {
+  <app-compass-dial
+    [notes]="store.located()"
+    [heading]="headingService.heading()"
+    (noteSelected)="openNote($event)"
+  ></app-compass-dial>
+
+  @if (!headingService.available()) {
+  <div class="message small">
+    <p>Kein Kompass-Sensor aktiv: Norden ist oben.</p>
+    @if (headingService.needsPermission()) {
+    <ion-button size="small" fill="outline" (click)="headingService.requestPermission()">
+      Kompass aktivieren
+    </ion-button>
+    }
+  </div>
+  } @if (store.nearest(); as nearest) {
+  <div class="nearest" [class.unlocked]="nearest.unlocked">
+    <ion-icon [name]="nearest.unlocked ? 'lock-open' : 'lock-closed'" aria-hidden="true"></ion-icon>
+    <div class="nearest-text">
+      @if (nearest.unlocked) {
+      <strong>Du bist bei «{{ nearest.note.title }}»</strong>
+      } @else {
+      <strong>Nächste Erinnerung: «{{ nearest.note.title }}»</strong>
+      <span>noch {{ formatDistance(nearest.distance! - unlockRadius) }} bis zum Entsperren</span>
+      }
+    </div>
+    <ion-button size="small" [fill]="nearest.unlocked ? 'solid' : 'outline'" (click)="openNote(nearest.note.id)">
+      {{ nearest.unlocked ? 'Öffnen' : 'Details' }}
+    </ion-button>
+  </div>
+  } @else if (store.notes().length === 0 && !store.loading()) {
+  <p class="message small">Noch keine Erinnerungen. Tippe auf +, um hier eine zu hinterlassen.</p>
+  } } @else if (location.error(); as error) {
+  <div class="message">
+    <ion-text color="danger"><p>{{ error }}</p></ion-text>
+    <p>Ohne Standort kann der Kompass deine Erinnerungen nicht anzeigen.</p>
+    <ion-button fill="outline" (click)="location.retry()">Erneut versuchen</ion-button>
+  </div>
+  } @else {
+  <div class="message">
+    <ion-spinner></ion-spinner>
+    <p>Standort wird ermittelt …</p>
+  </div>
+  } @if (settings.username()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button routerLink="/note/new" aria-label="Neue Erinnerung">
       <ion-icon name="add"></ion-icon>

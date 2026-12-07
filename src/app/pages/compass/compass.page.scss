@@ -1,5 +1,66 @@
-.placeholder {
+.message {
   padding: 48px 24px;
   text-align: center;
   color: var(--ion-color-medium);
+
+  &.small {
+    padding: 8px 24px;
+    font-size: 0.85rem;
+  }
+}
+
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 16px 4px;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    vertical-align: -2px;
+  }
+
+  .accuracy {
+    opacity: 0.8;
+  }
+}
+
+app-compass-dial {
+  padding: 8px 16px 0;
+}
+
+.nearest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 16px 96px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ion-item-background, var(--ion-color-light));
+  border: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.1));
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 22px;
+    color: var(--ion-color-tertiary);
+  }
+
+  &.unlocked ion-icon {
+    color: var(--ion-color-primary);
+  }
+}
+
+.nearest-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+
+  span {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+  }
 }
