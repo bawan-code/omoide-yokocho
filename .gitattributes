@@ -1,0 +1,9 @@
+# Always use LF line endings (Prettier expects LF, also on Windows)
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jar binary
+*.keystore binary
+*.jks binary
