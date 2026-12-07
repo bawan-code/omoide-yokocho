@@ -115,12 +115,13 @@ omoide-yokocho/
 ├── src/
 │   ├── app/
 │   │   ├── components/
-│   │   │   └── compass/         # Kompass (SVG) mit den Notizen als Punkte
+│   │   │   ├── compass/         # Kompass (SVG) mit den Notizen als Punkte
+│   │   │   └── media-capture/   # Foto (Kamera/Galerie), Video und Sprachnachricht aufnehmen
 │   │   ├── models/              # Datenmodelle (Note)
 │   │   ├── pages/
 │   │   │   ├── compass/         # Startseite (Tab)
 │   │   │   ├── notes/           # Meine Notizen (Tab): Liste, Bearbeiten, Löschen
-│   │   │   ├── settings/        # Einstellungen (Tab): Benutzername
+│   │   │   ├── settings/        # Einstellungen (Tab): Benutzername, Vibration, Benachrichtigungen
 │   │   │   ├── note-edit/       # Notiz erstellen (/note/new) und bearbeiten (/note/:id/edit)
 │   │   │   └── note-detail/     # Notiz anzeigen (/note/:id)
 │   │   ├── services/
@@ -128,10 +129,13 @@ omoide-yokocho/
 │   │   │   ├── notes.service.ts       # CRUD und Medien-Upload (Supabase)
 │   │   │   ├── notes-store.service.ts # Notizen des aktuellen Benutzers, von allen Seiten geteilt
 │   │   │   ├── settings.service.ts    # Einstellungen (Capacitor Preferences)
+│   │   │   ├── media.service.ts       # Fotos (Capacitor Camera)
+│   │   │   ├── proximity.service.ts   # Vibration (Capacitor Haptics) und Benachrichtigung bei Annäherung
+│   │   │   ├── notification.service.ts # Lokale Benachrichtigungen (Capacitor Local Notifications)
 │   │   │   ├── location.service.ts    # Standort (Capacitor Geolocation), pausiert im Hintergrund
 │   │   │   └── heading.service.ts     # Blickrichtung (Magnetometer + Beschleunigungssensor)
 │   │   ├── tabs/                # Tab-Leiste und Routen der Tabs
-│   │   ├── utils/               # Hilfsfunktionen (geo.ts: Distanz, Richtung, Entsperr-Radius)
+│   │   ├── utils/               # Hilfsfunktionen: geo.ts (Distanz, Richtung), media.ts, proximity.ts (Vibrationsmuster)
 │   │   └── app.routes.ts        # Routen der Unterseiten
 │   ├── environments/            # Konfiguration (inkl. generierter supabase.config.ts)
 │   ├── testing/                 # Test-Hilfen (Fake-NotesService)

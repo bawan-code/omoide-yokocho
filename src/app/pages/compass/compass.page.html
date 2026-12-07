@@ -50,7 +50,12 @@
       } @else {
       <strong>Nächste Erinnerung: «{{ nearest.note.title }}»</strong>
       <span>noch {{ formatDistance(nearest.distance! - unlockRadius) }} bis zum Entsperren</span>
-      }
+      @if (proximity.vibration(); as vibration) {
+      <div class="vibration" [attr.aria-label]="'Vibration ' + (vibration.intensity * 100 | number: '1.0-0') + ' %'">
+        <ion-icon name="pulse" aria-hidden="true"></ion-icon>
+        <div class="bar"><div [style.width.%]="vibration.intensity * 100"></div></div>
+      </div>
+      } }
     </div>
     <ion-button size="small" [fill]="nearest.unlocked ? 'solid' : 'outline'" (click)="openNote(nearest.note.id)">
       {{ nearest.unlocked ? 'Öffnen' : 'Details' }}

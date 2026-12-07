@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
-import type { Note, NoteUpdate } from '../models/note.model';
+import type { MediaType, Note, NoteUpdate } from '../models/note.model';
 import { errorMessage } from '../utils/error-message';
 import { bearingDegrees, distanceMeters, UNLOCK_RADIUS_M } from '../utils/geo';
 
@@ -94,15 +94,18 @@ export class NotesStore {
   }
 
   /** Creates a note at the given position for the current user. */
-  async create(input: { title: string; content: string | null }, position: GeoPosition): Promise<Note> {
+  async create(
+    input: { title: string; content: string | null; media_url?: string | null; media_type?: MediaType | null },
+    position: GeoPosition,
+  ): Promise<Note> {
     const note = await this.api.createNote({
       author: this.settings.username(),
       title: input.title,
       content: input.content,
       latitude: position.latitude,
       longitude: position.longitude,
-      media_url: null,
-      media_type: null,
+      media_url: input.media_url ?? null,
+      media_type: input.media_type ?? null,
     });
     this._notes.update((notes) => [note, ...notes]);
     return note;
@@ -112,6 +115,16 @@ export class NotesStore {
     const note = await this.api.updateNote(id, changes);
     this._notes.update((notes) => notes.map((n) => (n.id === id ? note : n)));
     return note;
+  }
+
+  /** Uploads a photo, video or voice message and returns its public URL. */
+  uploadMedia(file: Blob, type: MediaType): Promise<string> {
+    return this.api.uploadMedia(file, type);
+  }
+
+  /** Removes a media file that is no longer used. */
+  deleteMedia(mediaUrl: string): Promise<void> {
+    return this.api.deleteMedia(mediaUrl);
   }
 
   async remove(note: Note): Promise<void> {

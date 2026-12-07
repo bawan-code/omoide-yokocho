@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
 import type { MediaType, NewNote, Note, NoteUpdate } from '../models/note.model';
+import { baseMimeType } from '../utils/media';
 
 import { SupabaseService } from './supabase.service';
 
@@ -53,9 +54,11 @@ export class NotesService {
 
   /** Uploads a photo, video or voice message and returns its public URL. */
   async uploadMedia(file: Blob, type: MediaType): Promise<string> {
-    const extension = file.type.split('/')[1]?.split(';')[0] || 'bin';
+    // "audio/webm;codecs=opus" → content type "audio/webm", extension "webm"
+    const contentType = baseMimeType(file.type);
+    const extension = contentType.split('/')[1] || 'bin';
     const path = `${type}/${crypto.randomUUID()}.${extension}`;
-    const { error } = await this.supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type });
+    const { error } = await this.supabase.storage.from(BUCKET).upload(path, file, { contentType });
     if (error) throw error;
     return this.supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }

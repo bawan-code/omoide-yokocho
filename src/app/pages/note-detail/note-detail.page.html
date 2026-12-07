@@ -26,8 +26,18 @@
     <ion-card-content>
       @if (note.content) {
       <p class="content">{{ note.content }}</p>
-      } @else {
+      } @else if (!note.media_url) {
       <p class="muted">Kein Text</p>
+      } @if (note.media_url; as url) {
+      <div class="media">
+        @switch (note.media_type) { @case ('image') {
+        <img [src]="url" [alt]="'Foto zu ' + note.title" />
+        } @case ('video') {
+        <video [src]="url" controls playsinline preload="metadata"></video>
+        } @case ('audio') {
+        <audio [src]="url" controls preload="metadata"></audio>
+        } }
+      </div>
       }
     </ion-card-content>
   </ion-card>

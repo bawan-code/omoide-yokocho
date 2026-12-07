@@ -46,7 +46,16 @@
     }
   </ion-list>
 
-  <!-- Photo, video and voice message follow in step 3 -->
+  @if (!contentLocked()) {
+  <ion-list inset>
+    <ion-list-header>
+      <ion-label>Foto, Video oder Sprachnachricht (optional)</ion-label>
+    </ion-list-header>
+    <ion-item lines="none">
+      <app-media-capture [(draft)]="media"></app-media-capture>
+    </ion-item>
+  </ion-list>
+  }
 
   <ion-note class="hint">
     {{ isEdit() ? 'Der Ort der Notiz bleibt unverändert.' : 'Die Notiz wird an deinem aktuellen Standort gespeichert.'
@@ -57,7 +66,7 @@
     <ion-button expand="block" [disabled]="!canSave()" (click)="save()">
       @if (saving()) {
       <ion-spinner name="crescent"></ion-spinner>
-      } @else { Speichern }
+      {{ media().kind === 'new' ? 'Wird hochgeladen …' : '' }} } @else { Speichern }
     </ion-button>
   </div>
   }

@@ -49,3 +49,21 @@ ion-progress-bar {
   padding: 48px 24px;
   text-align: center;
 }
+
+.media {
+  margin-top: 12px;
+
+  img,
+  video {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #000;
+  }
+
+  audio {
+    width: 100%;
+  }
+}

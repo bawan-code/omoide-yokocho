@@ -3,6 +3,8 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
 import { HeadingService } from './services/heading.service';
 import { LocationService } from './services/location.service';
+import { NotificationService } from './services/notification.service';
+import { ProximityService } from './services/proximity.service';
 
 @Component({
   selector: 'app-root',
@@ -11,8 +13,10 @@ import { LocationService } from './services/location.service';
 })
 export class AppComponent {
   constructor() {
-    // Position and viewing direction are needed on several pages, so they run app-wide
+    // Position, viewing direction, vibration and notifications run app-wide, not per page
     void inject(LocationService).start();
     inject(HeadingService).start();
+    void inject(NotificationService).start();
+    void inject(ProximityService).start();
   }
 }

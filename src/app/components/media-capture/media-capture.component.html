@@ -1,0 +1,75 @@
+@if (previewUrl(); as url) {
+  <div class="preview">
+    @switch (previewType()) {
+      @case ('image') {
+        <img [src]="url" alt="Foto der Erinnerung" />
+      }
+      @case ('video') {
+        <video [src]="url" controls playsinline preload="metadata"></video>
+      }
+      @case ('audio') {
+        <audio [src]="url" controls preload="metadata"></audio>
+      }
+    }
+    <ion-button fill="clear" color="danger" size="small" (click)="remove()">
+      <ion-icon slot="start" name="trash-outline"></ion-icon>
+      Entfernen
+    </ion-button>
+  </div>
+} @else {
+  <ion-segment [value]="selectedType()" [disabled]="recording()" (ionChange)="selectType($event.detail.value)">
+    <ion-segment-button value="image">
+      <ion-icon name="camera-outline"></ion-icon>
+      <ion-label>Foto</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="video">
+      <ion-icon name="videocam-outline"></ion-icon>
+      <ion-label>Video</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="audio">
+      <ion-icon name="mic-outline"></ion-icon>
+      <ion-label>Audio</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <div class="capture">
+    @switch (selectedType()) {
+      @case ('image') {
+        <div class="buttons">
+          <ion-button fill="outline" (click)="addPhoto('camera')">
+            <ion-icon slot="start" name="camera-outline"></ion-icon>
+            Foto aufnehmen
+          </ion-button>
+          <ion-button fill="outline" (click)="addPhoto('gallery')">
+            <ion-icon slot="start" name="images-outline"></ion-icon>
+            Aus Galerie
+          </ion-button>
+        </div>
+      }
+      @default {
+        @if (selectedType() === 'video' && recording()) {
+          <video #liveVideo class="live" autoplay muted playsinline></video>
+        }
+        @if (recording()) {
+          <p class="timer"><span class="dot" aria-hidden="true"></span> {{ timerLabel() }}</p>
+          <ion-button color="danger" (click)="stopRecording()">
+            <ion-icon slot="start" name="stop"></ion-icon>
+            Stopp
+          </ion-button>
+        } @else {
+          <ion-button fill="outline" (click)="startRecording()">
+            <ion-icon slot="start" [name]="selectedType() === 'video' ? 'videocam-outline' : 'mic-outline'"></ion-icon>
+            {{ selectedType() === 'video' ? 'Video aufnehmen' : 'Sprachnachricht aufnehmen' }}
+          </ion-button>
+          <p class="hint">max. {{ maxSeconds() }} Sekunden</p>
+        }
+      }
+    }
+  </div>
+}
+
+@if (error(); as error) {
+  <ion-text color="danger"
+    ><p class="error">{{ error }}</p></ion-text
+  >
+}

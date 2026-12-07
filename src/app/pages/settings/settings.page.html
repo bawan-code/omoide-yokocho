@@ -29,4 +29,27 @@
     Simulierter Login: Der Benutzername bestimmt, welche Erinnerungen geladen werden. Er wird nur auf diesem Gerät
     gespeichert.
   </ion-note>
+
+  <ion-list inset>
+    <ion-list-header>
+      <ion-label>Unterwegs</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-toggle [checked]="settings.vibration()" (ionChange)="setVibration($event.detail.checked)">
+        <ion-label>
+          Vibration
+          <p>Stärker, je näher eine Erinnerung ist</p>
+        </ion-label>
+      </ion-toggle>
+    </ion-item>
+    <ion-item>
+      <ion-toggle [checked]="settings.notifications()" (ionChange)="setNotifications($event.detail.checked)">
+        <ion-label>
+          Benachrichtigungen
+          <p>Wenn du an einer Erinnerung vorbeikommst</p>
+        </ion-label>
+      </ion-toggle>
+    </ion-item>
+  </ion-list>
+  <ion-note class="hint">Vibration und Benachrichtigungen funktionieren, solange die App geöffnet ist.</ion-note>
 </ion-content>

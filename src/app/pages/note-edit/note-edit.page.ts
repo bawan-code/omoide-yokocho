@@ -11,6 +11,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonListHeader,
   IonNote,
   IonSpinner,
   IonTextarea,
@@ -22,6 +23,9 @@ import {
 import { addIcons } from 'ionicons';
 import { lockClosed } from 'ionicons/icons';
 
+import type { MediaDraft } from '../../components/media-capture/media-capture.component';
+import { MediaCaptureComponent } from '../../components/media-capture/media-capture.component';
+import type { MediaType } from '../../models/note.model';
 import { LocationService } from '../../services/location.service';
 import { NotesStore } from '../../services/notes-store.service';
 import { errorMessage } from '../../utils/error-message';
@@ -41,6 +45,7 @@ export const TITLE_MAX_LENGTH = 100;
     IonTitle,
     IonContent,
     IonList,
+    IonListHeader,
     IonItem,
     IonInput,
     IonTextarea,
@@ -49,6 +54,7 @@ export const TITLE_MAX_LENGTH = 100;
     IonNote,
     IonIcon,
     IonLabel,
+    MediaCaptureComponent,
   ],
 })
 export class NoteEditPage implements OnInit {
@@ -64,6 +70,10 @@ export class NoteEditPage implements OnInit {
   protected readonly isEdit = computed(() => !!this.id());
   protected readonly title = signal('');
   protected readonly content = signal('');
+  /** Photo, video or voice message of the note. */
+  protected readonly media = signal<MediaDraft>({ kind: 'none' });
+  /** Media of the note when the page was opened, to delete it if replaced or removed. */
+  private originalMedia: { url: string; type: MediaType } | null = null;
   protected readonly saving = signal(false);
   protected readonly loading = signal(false);
   protected readonly canSave = computed(() => this.title().trim().length > 0 && !this.saving() && !this.loading());
@@ -88,6 +98,10 @@ export class NoteEditPage implements OnInit {
       const note = await this.store.get(id);
       this.title.set(note.title);
       this.content.set(note.content ?? '');
+      if (note.media_url && note.media_type) {
+        this.originalMedia = { url: note.media_url, type: note.media_type };
+        this.media.set({ kind: 'existing', ...this.originalMedia });
+      }
     } catch (error) {
       await this.showToast(`Notiz konnte nicht geladen werden: ${errorMessage(error)}`, 'danger');
       this.nav.back();
@@ -102,23 +116,56 @@ export class NoteEditPage implements OnInit {
     const content = this.content().trim() || null;
     const id = this.id();
     this.saving.set(true);
+    let uploadedUrl: string | null = null;
     try {
-      if (id) {
-        await this.store.update(id, this.contentLocked() ? { title } : { title, content });
-        await this.showToast('Änderungen gespeichert');
-        this.nav.back();
+      if (id && this.contentLocked()) {
+        // Away from the place only the title can change
+        await this.store.update(id, { title });
+      } else if (id) {
+        const media = await this.prepareMedia();
+        uploadedUrl = media.uploadedUrl;
+        await this.store.update(id, { title, content, ...media.fields });
+        await this.deleteReplacedMedia();
       } else {
         const position = await this.getPosition();
         if (!position) return;
-        await this.store.create({ title, content }, position);
-        await this.showToast('Erinnerung hier hinterlegt');
-        await this.nav.navigateBack('/tabs/compass');
+        const media = await this.prepareMedia();
+        uploadedUrl = media.uploadedUrl;
+        await this.store.create({ title, content, ...media.fields }, position);
       }
+      await this.showToast(id ? 'Änderungen gespeichert' : 'Erinnerung hier hinterlegt');
+      if (id) this.nav.back();
+      else await this.nav.navigateBack('/tabs/compass');
     } catch (error) {
+      // Do not leave an unused file in the bucket
+      if (uploadedUrl) await this.store.deleteMedia(uploadedUrl).catch(() => undefined);
       await this.showToast(`Speichern fehlgeschlagen: ${errorMessage(error)}`, 'danger');
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /** Uploads a new medium and returns the fields to store with the note. */
+  private async prepareMedia(): Promise<{
+    uploadedUrl: string | null;
+    fields: { media_url: string | null; media_type: MediaType | null };
+  }> {
+    const media = this.media();
+    if (media.kind === 'new') {
+      const url = await this.store.uploadMedia(media.blob, media.type);
+      return { uploadedUrl: url, fields: { media_url: url, media_type: media.type } };
+    }
+    if (media.kind === 'existing')
+      return { uploadedUrl: null, fields: { media_url: media.url, media_type: media.type } };
+    return { uploadedUrl: null, fields: { media_url: null, media_type: null } };
+  }
+
+  /** After a successful update: delete the old file if it was replaced or removed. */
+  private async deleteReplacedMedia(): Promise<void> {
+    const media = this.media();
+    const original = this.originalMedia;
+    if (!original || (media.kind === 'existing' && media.url === original.url)) return;
+    await this.store.deleteMedia(original.url).catch(() => undefined);
   }
 
   private async getPosition() {
