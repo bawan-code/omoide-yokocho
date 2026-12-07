@@ -1,0 +1,59 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Meine Notizen</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Meine Notizen</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  @if (!settings.username()) {
+  <div class="empty">
+    <p>Lege zuerst einen Benutzernamen fest, damit deine Erinnerungen geladen werden.</p>
+    <ion-button routerLink="/tabs/settings" fill="outline">Zu den Einstellungen</ion-button>
+  </div>
+  } @else {
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <p class="summary">
+    Erinnerungen von <strong>{{ settings.username() }}</strong> · {{ store.notes().length }} Notizen
+  </p>
+
+  @if (store.error(); as error) {
+  <ion-text color="danger"><p class="summary">Laden fehlgeschlagen: {{ error }}</p></ion-text>
+  } @if (store.loading() && store.notes().length === 0) {
+  <div class="empty"><ion-spinner></ion-spinner></div>
+  } @else if (store.notes().length === 0) {
+  <div class="empty">
+    <p>Noch keine Erinnerungen.</p>
+    <p>Erstelle eine auf dem Kompass mit +.</p>
+  </div>
+  } @else {
+  <ion-list>
+    @for (note of store.notes(); track note.id) {
+    <ion-item-sliding #sliding>
+      <ion-item [routerLink]="['/note', note.id]" [detail]="true">
+        <ion-label>
+          <h2>{{ note.title }}</h2>
+          <p>{{ note.created_at | date: 'dd.MM.yyyy' }}</p>
+        </ion-label>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option [routerLink]="['/note', note.id, 'edit']" (click)="sliding.close()">
+          <ion-icon slot="icon-only" name="create-outline" aria-label="Bearbeiten"></ion-icon>
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="confirmDelete(note, sliding)">
+          <ion-icon slot="icon-only" name="trash-outline" aria-label="Löschen"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+    }
+  </ion-list>
+  } }
+</ion-content>

@@ -1,0 +1,37 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/notes" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ note()?.title ?? 'Notiz' }}</ion-title>
+    @if (note(); as note) {
+    <ion-buttons slot="end">
+      <ion-button [routerLink]="['/note', note.id, 'edit']" aria-label="Bearbeiten">
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (note(); as note) {
+  <!-- Locked state (distance, lock) follows in step 2 -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>{{ note.created_at | date: 'dd.MM.yyyy, HH:mm' }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      @if (note.content) {
+      <p class="content">{{ note.content }}</p>
+      } @else {
+      <p class="muted">Kein Text</p>
+      }
+    </ion-card-content>
+  </ion-card>
+  } @else if (error(); as error) {
+  <ion-text color="danger"><p class="center">Notiz konnte nicht geladen werden: {{ error }}</p></ion-text>
+  } @else {
+  <div class="center"><ion-spinner></ion-spinner></div>
+  }
+</ion-content>
