@@ -1,0 +1,61 @@
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+
+import { TEST_NOTE } from '../../../testing/test-providers';
+import type { LocatedNote } from '../../services/notes-store.service';
+
+import { CompassComponent } from './compass.component';
+
+const note = (id: string, distance: number | null, bearing: number | null): LocatedNote => ({
+  note: { ...TEST_NOTE, id, title: `Notiz ${id}` },
+  distance,
+  bearing,
+  unlocked: distance !== null && distance <= 25,
+});
+
+describe('CompassComponent', () => {
+  let fixture: ComponentFixture<CompassComponent>;
+  const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(CompassComponent);
+  });
+
+  it('draws one dot per note with a known position', () => {
+    fixture.componentRef.setInput('notes', [note('a', 18, 50), note('b', 140, 210), note('c', null, null)]);
+    fixture.detectChanges();
+
+    expect(element().querySelectorAll('g.note')).toHaveLength(2);
+    expect(element().querySelectorAll('g.note.unlocked')).toHaveLength(1);
+    expect(element().textContent).toContain('18 m');
+    expect(element().textContent).toContain('140 m');
+  });
+
+  it('places a note straight ahead at the top of the dial', () => {
+    fixture.componentRef.setInput('notes', [note('a', 500, 0)]);
+    fixture.detectChanges();
+
+    // 500 m (= compass range) to the north → top edge of the dial (x = 150, y = 150 - 128)
+    const transform = element().querySelector('g.note')?.getAttribute('transform');
+    expect(transform).toBe('translate(150 22)');
+  });
+
+  it('turns the dial against the viewing direction', () => {
+    fixture.componentRef.setInput('notes', []);
+    fixture.componentRef.setInput('heading', 90);
+    fixture.detectChanges();
+
+    const dial = element().querySelector('svg > g');
+    expect(dial?.getAttribute('transform')).toBe('rotate(-90 150 150)');
+  });
+
+  it('emits the id of a tapped note', () => {
+    const selected: string[] = [];
+    fixture.componentRef.setInput('notes', [note('a', 100, 90)]);
+    fixture.componentInstance.noteSelected.subscribe((id) => selected.push(id));
+    fixture.detectChanges();
+
+    (element().querySelector('g.note') as SVGGElement).dispatchEvent(new MouseEvent('click'));
+    expect(selected).toEqual(['a']);
+  });
+});

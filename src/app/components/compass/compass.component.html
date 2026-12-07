@@ -1,0 +1,64 @@
+<svg viewBox="0 0 300 300" class="compass" role="group" aria-label="Kompass mit deinen Erinnerungen">
+  <circle class="face" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius + 12" />
+
+  <!-- Own position: the arrow always points straight ahead (drawn below the note dots) -->
+  <path class="me" d="M150 134 L160 162 L150 156 L140 162 Z" />
+
+  <!-- Everything in this group turns with the viewing direction -->
+  <g [attr.transform]="dialTransform()">
+    <circle class="ring" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius" />
+    <circle class="mid" [attr.cx]="center" [attr.cy]="center" [attr.r]="midRadius" />
+    <circle class="unlock-zone" [attr.cx]="center" [attr.cy]="center" [attr.r]="unlockRadius" />
+
+    @for (tick of ticks; track $index) {
+      <line
+        class="tick"
+        [class.major]="tick.major"
+        [attr.x1]="tick.x1"
+        [attr.y1]="tick.y1"
+        [attr.x2]="tick.x2"
+        [attr.y2]="tick.y2"
+      />
+    }
+
+    @for (cardinal of cardinals; track cardinal.label) {
+      <text
+        class="cardinal"
+        [class.north]="cardinal.north"
+        [attr.x]="cardinal.x"
+        [attr.y]="cardinal.y"
+        [attr.transform]="'rotate(' + uprightRotation() + ' ' + cardinal.x + ' ' + cardinal.y + ')'"
+      >
+        {{ cardinal.label }}
+      </text>
+    }
+
+    @for (dot of dots(); track dot.id) {
+      <g
+        class="note"
+        [class.unlocked]="dot.unlocked"
+        [class.out-of-range]="dot.outOfRange"
+        [attr.transform]="'translate(' + dot.x + ' ' + dot.y + ')'"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="dot.title + ', ' + dot.label"
+        (click)="noteSelected.emit(dot.id)"
+        (keydown.enter)="noteSelected.emit(dot.id)"
+      >
+        <circle class="hit" r="18" />
+        <circle class="dot" r="9" />
+        <g [attr.transform]="'rotate(' + uprightRotation() + ')'">
+          @if (dot.unlocked) {
+            <path class="check" d="M-4 0 L-1 3 L4 -3" />
+          }
+          <text class="distance" y="22">{{ dot.label }}</text>
+        </g>
+      </g>
+    }
+  </g>
+</svg>
+
+<div class="legend" aria-hidden="true">
+  <span>Innerer Kreis: {{ midLabel }}</span>
+  <span>Rand: {{ rangeLabel }}+</span>
+</div>
