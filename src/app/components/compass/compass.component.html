@@ -9,10 +9,27 @@
       <stop offset="0" class="glow-inner" />
       <stop offset="1" class="glow-outer" />
     </radialGradient>
-    <radialGradient id="oy-lantern-paper" cx="42%" cy="40%" r="65%">
-      <stop offset="0" class="paper-light" />
-      <stop offset="1" class="paper" />
+    <!-- Lantern paper, lit from inside: warm core, deep red edges -->
+    <radialGradient id="oy-lantern-paper" cx="50%" cy="54%" r="58%">
+      <stop offset="0" stop-color="#ffb070" />
+      <stop offset="0.35" stop-color="#f06a45" />
+      <stop offset="0.75" stop-color="#cc3d29" />
+      <stop offset="1" stop-color="#8f2618" />
     </radialGradient>
+    <!-- Soft sheen on the upper left of the paper -->
+    <radialGradient id="oy-lantern-sheen" cx="34%" cy="30%" r="40%">
+      <stop offset="0" stop-color="#fff4e0" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#fff4e0" stop-opacity="0" />
+    </radialGradient>
+    <!-- Lacquer rings: dark with a light edge on top -->
+    <linearGradient id="oy-lantern-lacquer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4560" />
+      <stop offset="0.35" stop-color="#1e1b2e" />
+      <stop offset="1" stop-color="#0e0c16" />
+    </linearGradient>
+    <clipPath id="oy-lantern-clip" clipPathUnits="userSpaceOnUse">
+      <path [attr.d]="lanternBody" />
+    </clipPath>
     <radialGradient id="oy-orb" cx="50%" cy="50%" r="50%">
       <stop offset="0" class="orb-inner" />
       <stop offset="1" class="orb-outer" />
@@ -23,7 +40,8 @@
   </defs>
 
   <!-- Night sky -->
-  <circle class="sky" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius + 12" fill="url(#oy-sky)" />
+  <!-- Night sky: ends at the gold ring, so the ring is the edge of the compass (light and dark mode) -->
+  <circle class="sky" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius + 1" fill="url(#oy-sky)" />
 
   <!-- Sky, ring and directions: turn with the viewing direction -->
   <g [attr.transform]="dialTransform()">
@@ -88,14 +106,36 @@
   >
     <circle class="lantern-glow" [attr.cx]="center" [attr.cy]="center" r="62" fill="url(#oy-lantern-glow)" />
     <g [attr.transform]="lanternTransform">
-      <line class="ink" x1="512" y1="150" x2="512" y2="262" stroke-width="12" />
-      <rect class="cap" x="402" y="250" width="220" height="44" rx="14" />
-      <ellipse class="body" cx="512" cy="520" rx="236" ry="252" fill="url(#oy-lantern-paper)" />
-      @for (rib of ribs; track $index) {
-        <path class="rib" [attr.d]="rib" />
-      }
-      <rect class="cap" x="402" y="748" width="220" height="44" rx="14" />
-      <path class="tassel" d="M490 792 L478 890 M512 792 L512 900 M534 792 L546 890" />
+      <!-- Hanging ring and cord -->
+      <line class="ink cord" x1="512" y1="150" x2="512" y2="178" />
+      <circle class="ink hanger" cx="512" cy="202" r="22" />
+      <line class="ink cord" x1="512" y1="224" x2="512" y2="252" />
+
+      <!-- Paper body with hoops, seams and sheen (clipped to the body) -->
+      <path class="body" [attr.d]="lanternBody" fill="url(#oy-lantern-paper)" />
+      <g clip-path="url(#oy-lantern-clip)">
+        @for (seam of seams; track $index) {
+          <path class="seam" [attr.d]="seam" />
+        }
+        @for (rib of ribs; track $index) {
+          <path class="rib" [attr.d]="rib" />
+        }
+        <path [attr.d]="lanternBody" fill="url(#oy-lantern-sheen)" />
+      </g>
+
+      <!-- Lacquer rings, both in front of the paper -->
+      <rect class="cap" x="378" y="250" width="268" height="42" rx="12" fill="url(#oy-lantern-lacquer)" />
+      <rect class="cap-shine" x="394" y="256" width="236" height="5" rx="2.5" />
+      <rect class="cap" x="378" y="748" width="268" height="42" rx="12" fill="url(#oy-lantern-lacquer)" />
+      <rect class="cap-shine" x="394" y="754" width="236" height="5" rx="2.5" />
+
+      <!-- Tassel with a gold bead -->
+      <line class="tassel-cord" x1="512" y1="790" x2="512" y2="812" />
+      <circle class="tassel-bead" cx="512" cy="824" r="15" />
+      <path
+        class="tassel"
+        d="M500 838 L490 902 M507 840 L503 906 M512 840 L512 908 M517 840 L521 906 M524 838 L534 902"
+      />
     </g>
     @if (unlocked > 0) {
       <!-- Number of memories the lantern holds -->
@@ -128,7 +168,8 @@
         (click)="noteSelected.emit(dot.id)"
         (keydown.enter)="noteSelected.emit(dot.id)"
       >
-        <circle class="hit" r="18" />
+        <!-- Invisible tap area, about 50 px on screen, so a light is easy to hit while walking -->
+        <circle class="hit" r="22" />
         <circle class="halo" r="13" fill="url(#oy-orb)" />
         <circle class="core" r="5" />
         <!-- Distance label beside the dot (placed so it does not overlap), kept upright -->

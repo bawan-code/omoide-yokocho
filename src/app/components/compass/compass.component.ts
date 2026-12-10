@@ -66,29 +66,41 @@ function pointAt(degrees: number, radius: number): { x: number; y: number } {
 }
 
 /** Distance between the centre of a dot and the centre of its label. */
-const LABEL_OFFSET = 17;
+const LABEL_OFFSET = 19;
 /** Space taken by a label and a dot (as circles), used to avoid overlaps. */
-const LABEL_SIZE = 12;
+const LABEL_SIZE = 14;
 const DOT_SIZE = 7;
 
+/** Distance of the direction signs (北 東 南 西) from the centre. */
+const CARDINAL_RADIUS = RADIUS - 24;
+
 /**
- * Places the distance labels so that they do not cover the lantern, other dots or other labels:
- * each label goes outwards from its dot (inwards near the edge), otherwise to the other side.
- * Closer notes are placed first; a label that fits nowhere is hidden (the distance is still read out).
+ * Places the distance labels so that they do not cover the lantern, the direction signs,
+ * other dots or other labels. Each label tries: outwards from its dot (inwards near the edge),
+ * the other way, then to either side. Closer notes are placed first; a label that fits nowhere
+ * is hidden (the distance is still read out by screen readers).
  */
 function placeLabels(dots: { x: number; y: number }[]): ({ x: number; y: number } | null)[] {
-  const taken: { x: number; y: number; size: number }[] = dots.map((dot) => ({ ...dot, size: DOT_SIZE }));
+  const cardinals = [0, 90, 180, 270].map((angle) => ({ ...pointAt(angle, CARDINAL_RADIUS), size: 11 }));
+  const taken: { x: number; y: number; size: number }[] = [
+    ...cardinals,
+    ...dots.map((dot) => ({ ...dot, size: DOT_SIZE })),
+  ];
   return dots.map((dot) => {
     const dx = dot.x - CENTER;
     const dy = dot.y - CENTER;
     const r = Math.hypot(dx, dy) || 1;
-    const outward = { x: (dx / r) * LABEL_OFFSET, y: (dy / r) * LABEL_OFFSET };
-    const inward = { x: -outward.x, y: -outward.y };
+    const out = { x: (dx / r) * LABEL_OFFSET, y: (dy / r) * LABEL_OFFSET };
+    const inward = { x: -out.x, y: -out.y };
+    const left = { x: -out.y, y: out.x };
+    const right = { x: out.y, y: -out.x };
     const nearEdge = r + LABEL_OFFSET > RADIUS - 6;
-    for (const offset of nearEdge ? [inward, outward] : [outward, inward]) {
+    for (const offset of nearEdge ? [inward, left, right] : [out, inward, left, right]) {
       const label = { x: dot.x + offset.x, y: dot.y + offset.y };
+      const fromCenter = Math.hypot(label.x - CENTER, label.y - CENTER);
       const fits =
-        Math.hypot(label.x - CENTER, label.y - CENTER) > LANTERN_RADIUS + 26 &&
+        fromCenter > LANTERN_RADIUS + 26 &&
+        fromCenter < RADIUS - 8 &&
         taken.every(
           (other) =>
             (other.x === dot.x && other.y === dot.y) ||
@@ -142,10 +154,21 @@ export class CompassComponent {
   protected readonly center = CENTER;
   protected readonly radius = RADIUS;
   protected readonly lanternTransform = `translate(${CENTER} ${CENTER}) scale(${LANTERN_SCALE}) translate(-512 -520)`;
-  protected readonly ribs = [-150, -90, -30, 30, 90, 150].map((dy) => {
-    const half = Math.sqrt(1 - (dy / 250) ** 2) * 228;
-    return `M${512 - half} ${520 + dy} Q512 ${520 + dy + 26} ${512 + half} ${520 + dy}`;
+  /**
+   * Lantern (chōchin) in the 1024 box of the app icon: barrel-shaped paper body between two lacquer rings.
+   * Body: centre 512/520, half width 236 (= unlock zone), from y 282 to 758.
+   */
+  protected readonly lanternBody =
+    'M394 282 C300 300 276 400 276 520 C276 640 300 740 394 758 Q512 770 630 758 ' +
+    'C724 740 748 640 748 520 C748 400 724 300 630 282 Q512 270 394 282 Z';
+  /** Bamboo hoops: seen slightly from above, each hoop is the front half of a flat ellipse. */
+  protected readonly ribs = [-195, -130, -65, 0, 65, 130, 195].map((dy) => {
+    const half = 240 * Math.sqrt(Math.max(0, 1 - (dy / 265) ** 2));
+    const y = 520 + dy;
+    return `M${512 - half} ${y} A${half} ${half * 0.12} 0 0 0 ${512 + half} ${y}`;
   });
+  /** Faint vertical seams between the paper panels. */
+  protected readonly seams = [-0.62, -0.22, 0.22, 0.62].map((k) => `M512 276 Q${512 + 2 * k * 236} 520 512 764`);
   protected readonly stars = createStars(46);
   protected readonly midRadius = radiusFor(COMPASS_RANGE_M / 4);
   protected readonly midLabel = formatDistance(COMPASS_RANGE_M / 4);
@@ -164,7 +187,7 @@ export class CompassComponent {
     { label: 'S', kanji: '南', angle: 180, north: false },
     { label: 'W', kanji: '西', angle: 270, north: false },
   ].map((cardinal) => {
-    const { x, y } = pointAt(cardinal.angle, RADIUS - 24);
+    const { x, y } = pointAt(cardinal.angle, CARDINAL_RADIUS);
     return { ...cardinal, transform: `translate(${x} ${y}) rotate(${cardinal.angle})` };
   });
 

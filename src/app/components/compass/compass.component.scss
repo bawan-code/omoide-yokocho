@@ -1,16 +1,48 @@
-// The dial is a small night sky over the lantern alley, in light and dark mode (docs/theme.md).
+/*
+ * The dial blends into the page in both modes (docs/theme.md):
+ * - light mode: washi paper by day, ink lettering, gold flecks like gold leaf
+ * - dark mode: night sky over the lantern alley with stars
+ * The edge of the dial has the page colour, so only the gold ring marks the compass.
+ */
 :host {
-  --dial-sky-inner: #2e3a59; // night indigo
-  --dial-sky-outer: #15131f; // night sky
-  --dial-gold: #f0b55a; // amber lantern light
+  // Light mode: washi paper
+  --dial-sky-inner: #fff8ec; // paper lit warmly by the lantern
+  --dial-sky-outer: var(--ion-background-color, #f7f1e6); // = page, the dial melts into it
+  --dial-gold: #c98a2b; // deeper amber, visible on paper
+  --dial-text: #1e1b2e; // ink
+  --dial-text-outline: var(--ion-background-color, #f7f1e6);
+  --dial-north: #c8402e; // lantern red
+  --dial-star: #c9a15a; // gold flecks
+  --dial-marker: #1e1b2e;
+  --dial-marker-outline: #f7f1e6;
+  --dial-core-outline: #9a5b0e;
+  --dial-ring-glow: 0.35;
+
+  // Same in both modes (lantern and lights)
   --dial-red: #e0584a; // lantern red (light)
   --dial-paper: #f7f1e6; // warm paper
   --dial-ink: #1e1b2e;
 
   display: block;
   width: 100%; // fill the page, not the SVG default size (auto margins would shrink it)
-  max-width: 340px; // the dial was 280 px wide before, now about 20 % bigger
+  // Grows with the screen height, so tall phones are filled instead of leaving empty space below
+  max-width: clamp(300px, 48vh, 460px);
   margin: 0 auto;
+}
+
+// Dark mode: night sky with stars
+:host-context(.ion-palette-dark) {
+  --dial-sky-inner: #2e3a59; // night indigo
+  --dial-sky-outer: var(--ion-background-color, #15131f); // = page, the dial melts into it
+  --dial-gold: #f0b55a;
+  --dial-text: #f7f1e6;
+  --dial-text-outline: var(--ion-background-color, #15131f);
+  --dial-north: #e0584a;
+  --dial-star: #f7f1e6;
+  --dial-marker: #f7f1e6;
+  --dial-marker-outline: #15131f;
+  --dial-core-outline: #f7f1e6;
+  --dial-ring-glow: 0.7;
 }
 
 .compass {
@@ -36,12 +68,6 @@
   stop-color: var(--dial-gold);
   stop-opacity: 0;
 }
-.paper-light {
-  stop-color: var(--dial-red);
-}
-.paper {
-  stop-color: #c8402e;
-}
 .orb-inner {
   stop-color: var(--dial-gold);
   stop-opacity: 0.7;
@@ -53,7 +79,7 @@
 
 // Stars twinkle slowly
 .star {
-  fill: var(--dial-paper);
+  fill: var(--dial-star);
   opacity: 0.5;
   animation: twinkle 4s ease-in-out infinite;
 }
@@ -63,7 +89,7 @@
   fill: none;
   stroke: var(--dial-gold);
   stroke-width: 4;
-  opacity: 0.7;
+  opacity: var(--dial-ring-glow);
 }
 
 .ring {
@@ -103,7 +129,7 @@
   text {
     text-anchor: middle;
     dominant-baseline: central;
-    fill: var(--dial-paper);
+    fill: var(--dial-text);
   }
 
   .kanji {
@@ -121,7 +147,7 @@
   }
 
   &.north text {
-    fill: var(--dial-red);
+    fill: var(--dial-north);
     opacity: 1;
   }
 
@@ -132,11 +158,10 @@
 
 // Viewing direction: fixed marker on top of the ring, like the index line of a hiking compass
 .heading-marker {
-  fill: var(--dial-paper);
-  stroke: var(--dial-sky-outer);
+  fill: var(--dial-marker);
+  stroke: var(--dial-marker-outline);
   stroke-width: 1;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 3px rgba(247, 241, 230, 0.8));
 }
 
 // Lantern in the centre: breathes softly, glows brighter when the user is at a note
@@ -176,24 +201,56 @@
   filter: drop-shadow(0 0 40px rgba(240, 181, 90, 0.9));
 }
 
+// Lantern (chōchin): cord with hanging ring, paper body lit from inside, lacquer rings, tassel
+// Brass hanging ring and cord: visible on paper and on the night sky
 .ink {
-  stroke: var(--dial-ink);
+  fill: none;
+  stroke: #b8862f;
+  stroke-linecap: round;
 }
 
-.cap {
-  fill: var(--dial-ink);
+.cord {
+  stroke-width: 10;
+}
+
+.hanger {
+  stroke-width: 11;
 }
 
 .rib {
   fill: none;
-  stroke: #9e2f21;
-  stroke-width: 7;
-  stroke-opacity: 0.55;
+  stroke: #7d2215;
+  stroke-width: 6;
+  stroke-opacity: 0.4;
+}
+
+.seam {
+  fill: none;
+  stroke: #7d2215;
+  stroke-width: 3;
+  stroke-opacity: 0.18;
+}
+
+.cap-shine {
+  fill: #fff4e0;
+  opacity: 0.18;
+}
+
+.tassel-cord {
+  stroke: #c8402e;
+  stroke-width: 8;
+}
+
+.tassel-bead {
+  fill: #e8a33d;
+  stroke: #9a5b0e;
+  stroke-width: 3;
 }
 
 .tassel {
-  stroke: var(--dial-gold);
-  stroke-width: 10;
+  fill: none;
+  stroke: #c8402e;
+  stroke-width: 7;
   stroke-linecap: round;
 }
 
@@ -229,19 +286,20 @@
 
   .core {
     fill: var(--dial-gold);
-    stroke: var(--dial-paper);
+    stroke: var(--dial-core-outline);
     stroke-width: 0.8;
   }
 
   // Dark outline keeps the text readable on stars and direction signs
   .distance {
-    fill: var(--dial-paper);
-    font-size: 8.5px;
+    fill: var(--dial-text);
+    font-size: 10.5px; // about 12–15 px on screen, readable while walking
+    font-weight: 500;
     text-anchor: middle;
     dominant-baseline: central;
     paint-order: stroke;
-    stroke: var(--dial-sky-outer);
-    stroke-width: 2.5px;
+    stroke: var(--dial-text-outline);
+    stroke-width: 3px;
     stroke-linejoin: round;
   }
 
