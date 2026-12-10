@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { RefresherCustomEvent } from '@ionic/angular';
@@ -22,20 +22,29 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { createOutline, lockClosed, lockOpen, sparkles, trashOutline } from 'ionicons/icons';
+import { arrowBack, createOutline, lockClosed, lockOpen, sparkles, trashOutline } from 'ionicons/icons';
 
 import type { Note } from '../../models/note.model';
+import type { LocatedNote } from '../../services/notes-store.service';
 import { NotesStore } from '../../services/notes-store.service';
 import { SettingsService } from '../../services/settings.service';
+import { formatRelativeDate } from '../../utils/date';
 import { errorMessage } from '../../utils/error-message';
 import { formatDistance } from '../../utils/geo';
+
+/** Nearest first; without a position (distance unknown) the newest first. */
+function byDistance(a: LocatedNote, b: LocatedNote): number {
+  if (a.distance !== null && b.distance !== null) return a.distance - b.distance;
+  if (a.distance !== null) return -1;
+  if (b.distance !== null) return 1;
+  return b.note.created_at.localeCompare(a.note.created_at);
+}
 
 @Component({
   selector: 'app-notes',
   templateUrl: 'notes.page.html',
   styleUrls: ['notes.page.scss'],
   imports: [
-    DatePipe,
     NgTemplateOutlet,
     RouterLink,
     IonHeader,
@@ -61,14 +70,25 @@ export class NotesPage {
   private readonly alert = inject(AlertController);
   private readonly toast = inject(ToastController);
   protected readonly formatDistance = formatDistance;
+  protected readonly formatRelativeDate = formatRelativeDate;
 
   /** Notes within the unlock radius: shown in their own list at the top. */
-  protected readonly unlockedNotes = computed(() => this.store.located().filter((item) => item.unlocked));
+  protected readonly unlockedNotes = computed(() =>
+    this.store
+      .located()
+      .filter((item) => item.unlocked)
+      .sort(byDistance),
+  );
   /** All other notes (locked, or no position yet). */
-  protected readonly lockedNotes = computed(() => this.store.located().filter((item) => !item.unlocked));
+  protected readonly lockedNotes = computed(() =>
+    this.store
+      .located()
+      .filter((item) => !item.unlocked)
+      .sort(byDistance),
+  );
 
   constructor() {
-    addIcons({ createOutline, lockClosed, lockOpen, sparkles, trashOutline });
+    addIcons({ arrowBack, createOutline, lockClosed, lockOpen, sparkles, trashOutline });
   }
 
   async refresh(event: RefresherCustomEvent): Promise<void> {
@@ -79,7 +99,7 @@ export class NotesPage {
   async confirmDelete(note: Note, sliding: IonItemSliding): Promise<void> {
     await sliding.close();
     const alert = await this.alert.create({
-      header: 'Notiz löschen?',
+      header: 'Erinnerung löschen?',
       message: `«${note.title}» wird endgültig gelöscht.`,
       buttons: [
         { text: 'Abbrechen', role: 'cancel' },
@@ -92,7 +112,7 @@ export class NotesPage {
   private async delete(note: Note): Promise<void> {
     try {
       await this.store.remove(note);
-      await this.showToast('Notiz gelöscht');
+      await this.showToast('Erinnerung gelöscht');
     } catch (error) {
       await this.showToast(`Löschen fehlgeschlagen: ${errorMessage(error)}`, 'danger');
     }

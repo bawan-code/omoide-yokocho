@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/compass" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ isEdit() ? 'Notiz bearbeiten' : 'Neue Notiz' }}</ion-title>
+    <ion-title>{{ isEdit() ? 'Erinnerung bearbeiten' : 'Neue Erinnerung' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -62,8 +62,8 @@
   }
 
   <ion-note class="hint">
-    {{ isEdit() ? 'Der Ort der Notiz bleibt unverändert.' : 'Die Notiz wird an deinem aktuellen Standort gespeichert.'
-    }}
+    {{ isEdit() ? 'Der Ort der Erinnerung bleibt unverändert.' : 'Die Erinnerung wird an deinem aktuellen Standort
+    gespeichert.' }}
   </ion-note>
 
   <div class="actions">

@@ -1,9 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 
 import type { FakeLocationService } from '../../../testing/test-providers';
-import { AT_TEST_NOTE, AWAY_FROM_TEST_NOTE, testProviders } from '../../../testing/test-providers';
+import {
+  AT_TEST_NOTE,
+  AWAY_FROM_TEST_NOTE,
+  fakeNotesService,
+  TEST_NOTE,
+  testProviders,
+} from '../../../testing/test-providers';
 import { LocationService } from '../../services/location.service';
 import { NotesStore } from '../../services/notes-store.service';
+import { NotesService } from '../../services/notes.service';
 import { SettingsService } from '../../services/settings.service';
 
 import { NotesPage } from './notes.page';
@@ -44,5 +51,24 @@ describe('NotesPage', () => {
     expect(element.querySelector('h2.section-title.here')).not.toBeNull();
     expect(element.querySelectorAll('ion-item-sliding.memory-card.lit')).toHaveLength(1);
     expect(element.querySelectorAll('ion-item-sliding')).toHaveLength(1);
+  });
+
+  it('lists the nearest memories first', async () => {
+    const far = { ...TEST_NOTE, id: 'far', title: 'Weit', latitude: TEST_NOTE.latitude + 0.01 };
+    const near = { ...TEST_NOTE, id: 'near', title: 'Nah', latitude: TEST_NOTE.latitude + 0.001 };
+    TestBed.overrideProvider(NotesService, { useValue: { ...fakeNotesService, getNotes: async () => [far, near] } });
+    const settings = TestBed.inject(SettingsService);
+    await settings.ready;
+    await settings.setUsername('tester');
+    await TestBed.inject(NotesStore).load();
+    (TestBed.inject(LocationService) as unknown as FakeLocationService).position.set(AT_TEST_NOTE);
+
+    const fixture = TestBed.createComponent(NotesPage);
+    fixture.detectChanges();
+
+    const titles = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.memory-title')].map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(titles).toEqual(['Nah', 'Weit']);
   });
 });

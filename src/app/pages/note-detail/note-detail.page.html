@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/notes" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ note()?.title ?? 'Notiz' }}</ion-title>
+    <ion-title>{{ note()?.title ?? 'Erinnerung' }}</ion-title>
     @if (note(); as note) {
     <ion-buttons slot="end">
       <ion-button [routerLink]="['/note', note.id, 'edit']" aria-label="Bearbeiten">
@@ -60,7 +60,7 @@
     <ion-button expand="block" fill="outline" routerLink="/tabs/compass">Auf dem Kompass zeigen</ion-button>
   </div>
   } } @else if (error(); as error) {
-  <ion-text color="danger"><p class="center">Notiz konnte nicht geladen werden: {{ error }}</p></ion-text>
+  <ion-text color="danger"><p class="center">Erinnerung konnte nicht geladen werden: {{ error }}</p></ion-text>
   } @else {
   <div class="center"><ion-spinner></ion-spinner></div>
   }

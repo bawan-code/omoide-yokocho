@@ -113,7 +113,7 @@ export class NoteEditPage implements OnInit {
         this.media.set({ kind: 'existing', ...this.originalMedia });
       }
     } catch (error) {
-      await this.showToast(`Notiz konnte nicht geladen werden: ${errorMessage(error)}`, 'danger');
+      await this.showToast(`Erinnerung konnte nicht geladen werden: ${errorMessage(error)}`, 'danger');
       this.nav.back();
     } finally {
       this.loading.set(false);

@@ -1,13 +1,13 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Meine Notizen</ion-title>
+    <ion-title>Meine Erinnerungen</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Meine Notizen</ion-title>
+      <ion-title size="large">Meine Erinnerungen</ion-title>
     </ion-toolbar>
   </ion-header>
 
@@ -22,10 +22,16 @@
   </ion-refresher>
 
   <p class="summary">
-    Erinnerungen von <strong>{{ settings.username() }}</strong> · {{ store.notes().length }} Notizen
+    Erinnerungen von <strong>{{ settings.username() }}</strong> · {{ store.notes().length }} {{ store.notes().length ===
+    1 ? 'Erinnerung' : 'Erinnerungen' }}
   </p>
-
-  @if (store.error(); as error) {
+  @if (store.notes().length > 0) {
+  <!-- Editing and deleting are behind the swipe: say so -->
+  <p class="swipe-hint">
+    <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
+    Nach links wischen zum Bearbeiten oder Löschen
+  </p>
+  } @if (store.error(); as error) {
   <ion-text color="danger"><p class="summary">Laden fehlgeschlagen: {{ error }}</p></ion-text>
   } @if (store.loading() && store.notes().length === 0) {
   <div class="empty"><ion-spinner></ion-spinner></div>
@@ -69,17 +75,19 @@
         <div class="memory-text">
           <h2 class="memory-title">{{ note.title }}</h2>
           @if (item.unlocked) {
-          <p class="memory-meta">Du bist hier – deine Erinnerung wartet auf dich</p>
+          <p class="memory-meta">Du bist hier</p>
           } @else {
+          <!-- Nearest first, so the distance comes first; the date relative ("vor 3 Tagen") -->
           <p class="memory-meta">
-            @if (item.distance !== null) {{{ formatDistance(item.distance) }} · } {{ note.created_at | date:
-            'dd.MM.yyyy' }}
+            @if (item.distance !== null) {{{ formatDistance(item.distance) }} · } {{ formatRelativeDate(note.created_at)
+            }}
           </p>
           }
         </div>
       </ion-item>
       <ion-item-options side="end">
-        <ion-item-option [routerLink]="['/note', note.id, 'edit']" (click)="sliding.close()">
+        <!-- Edit in calm night indigo, delete in the theme's crimson (danger) -->
+        <ion-item-option color="tertiary" [routerLink]="['/note', note.id, 'edit']" (click)="sliding.close()">
           <ion-icon slot="icon-only" name="create-outline" aria-label="Bearbeiten"></ion-icon>
         </ion-item-option>
         <ion-item-option color="danger" (click)="confirmDelete(note, sliding)">

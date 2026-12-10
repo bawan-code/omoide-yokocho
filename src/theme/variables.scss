@@ -23,6 +23,14 @@
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
   --ion-color-tertiary-shade: #28334e;
   --ion-color-tertiary-tint: #434e6a;
+  /* Danger (delete, errors): deep crimson, darker than the lantern red so it is clearly different.
+     As text on paper 6.8:1, white on it 7.3:1 */
+  --ion-color-danger: #A12A1E;
+  --ion-color-danger-rgb: 161, 42, 30;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #8e251a;
+  --ion-color-danger-tint: #aa3f35;
 
   /* Background, text and surfaces */
   --ion-background-color: #F7F1E6;
@@ -108,6 +116,13 @@
   --ion-color-tertiary-contrast-rgb: 0, 0, 0;
   --ion-color-tertiary-shade: #7b88af;
   --ion-color-tertiary-tint: #98a5cd;
+  /* Danger: crimson, a cooler red than the lantern red. As text on the night 4.7:1, black on it 5.4:1 */
+  --ion-color-danger: #E5484D;
+  --ion-color-danger-rgb: 229, 72, 77;
+  --ion-color-danger-contrast: #000000;
+  --ion-color-danger-contrast-rgb: 0, 0, 0;
+  --ion-color-danger-shade: #ca3f44;
+  --ion-color-danger-tint: #e85a5f;
 
   /* Background, text and surfaces */
   --ion-background-color: #15131F;

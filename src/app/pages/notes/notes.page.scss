@@ -43,3 +43,17 @@
     margin-bottom: 12px;
   }
 }
+
+/* Editing and deleting are behind a swipe: a quiet hint under the summary */
+.swipe-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 16px 0;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 13px;
+  }
+}

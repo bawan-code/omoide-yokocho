@@ -14,7 +14,7 @@ export const routes: Routes = [
     path: 'note/:id',
     loadComponent: () => import('./pages/note-detail/note-detail.page').then((m) => m.NoteDetailPage),
   },
-  // Tabs: Kompass, Meine Notizen, Einstellungen
+  // Tabs: Kompass, Meine Erinnerungen, Einstellungen
   {
     path: '',
     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),
