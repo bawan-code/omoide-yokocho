@@ -74,6 +74,16 @@ describe('CompassComponent', () => {
     expect(selected).toEqual(['b']);
   });
 
+  it('shows the distance scale only when wanted', () => {
+    fixture.componentRef.setInput('notes', []);
+    fixture.detectChanges();
+    expect(element().querySelector('.legend')).not.toBeNull();
+
+    fixture.componentRef.setInput('showLegend', false);
+    fixture.detectChanges();
+    expect(element().querySelector('.legend')).toBeNull();
+  });
+
   it('emits the id of a tapped note', () => {
     const selected: string[] = [];
     fixture.componentRef.setInput('notes', [note('a', 100, 90)]);

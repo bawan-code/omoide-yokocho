@@ -45,6 +45,14 @@
         </ion-label>
       </ion-toggle>
     </ion-item>
+    <ion-item>
+      <ion-toggle [checked]="settings.compassDetails()" (ionChange)="setCompassDetails($event.detail.checked)">
+        <ion-label>
+          Kompass-Details
+          <p>Koordinaten, Blickrichtung, Massstab</p>
+        </ion-label>
+      </ion-toggle>
+    </ion-item>
   </ion-list>
 
   <ion-list inset>

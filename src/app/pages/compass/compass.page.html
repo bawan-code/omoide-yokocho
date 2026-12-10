@@ -18,6 +18,8 @@
   </div>
   } @else if (location.position(); as position) {
   <div class="layout">
+    <!-- Coordinates and viewing direction: only with "Kompass-Details" in the settings -->
+    @if (settings.compassDetails()) {
     <div class="info">
       <span>
         <ion-icon name="navigate" aria-hidden="true"></ion-icon>
@@ -26,8 +28,7 @@
       </span>
       <span>Blick: {{ headingLabel() }}</span>
     </div>
-
-    @if (store.nearest(); as nearest) {
+    } @if (store.nearest(); as nearest) {
     <div class="nearest" [class.unlocked]="nearest.unlocked">
       <ion-icon [name]="nearest.unlocked ? 'lock-open' : 'lock-closed'" aria-hidden="true"></ion-icon>
       <div class="nearest-text">
@@ -56,6 +57,7 @@
       <app-compass-dial
         [notes]="store.located()"
         [heading]="headingService.heading()"
+        [showLegend]="settings.compassDetails()"
         (noteSelected)="openNote($event)"
       ></app-compass-dial>
 

@@ -120,8 +120,10 @@
   </g>
 </svg>
 
-<div class="legend" aria-hidden="true">
-  <span>Laterne: {{ unlockLabel }}</span>
-  <span>Kreis: {{ midLabel }}</span>
-  <span>Rand: {{ rangeLabel }} – {{ hideLabel }}</span>
-</div>
+@if (showLegend()) {
+  <div class="legend" aria-hidden="true">
+    <span>Laterne: {{ unlockLabel }}</span>
+    <span>Kreis: {{ midLabel }}</span>
+    <span>Rand: {{ rangeLabel }} – {{ hideLabel }}</span>
+  </div>
+}

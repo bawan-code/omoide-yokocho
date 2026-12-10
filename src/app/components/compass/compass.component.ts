@@ -89,6 +89,8 @@ export class CompassComponent {
   readonly notes = input.required<LocatedNote[]>();
   /** Viewing direction in degrees (0 = north). */
   readonly heading = input(0);
+  /** Show the distance scale below the dial ("Kompass-Details" in the settings). */
+  readonly showLegend = input(true);
   /** Emits the id of a tapped note. */
   readonly noteSelected = output<string>();
 

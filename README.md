@@ -140,7 +140,7 @@ omoide-yokocho/
 │   │   ├── pages/
 │   │   │   ├── compass/         # Startseite (Tab)
 │   │   │   ├── notes/           # Meine Notizen (Tab): Liste, Bearbeiten, Löschen
-│   │   │   ├── settings/        # Einstellungen (Tab): Benutzername, Dark Mode, Vibration, Benachrichtigungen
+│   │   │   ├── settings/        # Einstellungen (Tab): Benutzername, Dark Mode, Kompass-Details, Vibration, Benachrichtigungen
 │   │   │   ├── note-edit/       # Notiz erstellen (/note/new) und bearbeiten (/note/:id/edit)
 │   │   │   └── note-detail/     # Notiz anzeigen (/note/:id)
 │   │   ├── services/

@@ -75,6 +75,10 @@ export class SettingsPage {
     await this.settings.setDarkMode(enabled);
   }
 
+  async setCompassDetails(enabled: boolean): Promise<void> {
+    await this.settings.setCompassDetails(enabled);
+  }
+
   async setVibration(enabled: boolean): Promise<void> {
     await this.settings.setVibration(enabled);
   }
