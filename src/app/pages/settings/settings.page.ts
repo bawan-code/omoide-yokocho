@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   IonContent,
   IonHeader,
@@ -16,6 +17,7 @@ import {
 
 import { NotificationService } from '../../services/notification.service';
 import { SettingsService } from '../../services/settings.service';
+import { asValidator, USERNAME_MAX_LENGTH, validateUsername } from '../../utils/validation';
 
 @Component({
   selector: 'app-settings',
@@ -33,6 +35,7 @@ import { SettingsService } from '../../services/settings.service';
     IonInput,
     IonToggle,
     IonNote,
+    ReactiveFormsModule,
   ],
 })
 export class SettingsPage {
@@ -40,12 +43,32 @@ export class SettingsPage {
   private readonly notifications = inject(NotificationService);
   private readonly toast = inject(ToastController);
 
+  protected readonly usernameMaxLength = USERNAME_MAX_LENGTH;
+  /** Username field with its rules (utils/validation.ts). Ionic shows the error once the field was left. */
+  readonly username = new FormControl('', {
+    nonNullable: true,
+    validators: asValidator(validateUsername),
+  });
+
+  constructor() {
+    // Fill in the stored name once it has been read
+    void this.settings.ready.then(() => this.username.setValue(this.settings.username()));
+  }
+
+  /** Error text under the field. An invalid name is not saved, the previous one stays. */
+  protected usernameError(): string | undefined {
+    const error = this.username.getError('invalid') as string | undefined;
+    const saved = this.settings.username();
+    return error && saved ? `${error} Gespeichert bleibt «${saved}».` : error;
+  }
+
   /** Saves the username when the input loses focus (ionChange), not on every keystroke. */
-  async saveUsername(value: string | number | null | undefined): Promise<void> {
-    const username = String(value ?? '').trim();
-    if (username === this.settings.username()) return;
+  async saveUsername(): Promise<void> {
+    this.username.markAsTouched();
+    const username = this.username.value.trim();
+    if (this.username.invalid || username === this.settings.username()) return;
     await this.settings.setUsername(username);
-    await this.showToast(username ? `Angemeldet als «${username}»` : 'Benutzername entfernt');
+    await this.showToast(`Angemeldet als «${username}»`);
   }
 
   async setDarkMode(enabled: boolean): Promise<void> {

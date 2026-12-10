@@ -17,11 +17,14 @@
         label="Benutzername"
         labelPlacement="stacked"
         placeholder="z.B. bawan"
-        maxlength="50"
+        helperText="2–50 Zeichen: Buchstaben, Zahlen, Punkt, Binde- und Unterstrich"
+        [errorText]="usernameError()"
+        [maxlength]="usernameMaxLength"
         autocapitalize="off"
+        autocomplete="username"
         [clearInput]="true"
-        [value]="settings.username()"
-        (ionChange)="saveUsername($event.detail.value)"
+        [formControl]="username"
+        (ionChange)="saveUsername()"
       ></ion-input>
     </ion-item>
   </ion-list>

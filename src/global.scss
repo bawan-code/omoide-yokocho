@@ -55,3 +55,11 @@ h3 {
   font-family: var(--oy-heading-font);
   font-weight: 600;
 }
+
+/* Form validation: invalid fields are red (danger). Valid fields use night indigo
+   instead of Ionic's default green, which does not fit the lantern theme.
+   The class selector is needed: Ionic sets the green with a class (scoped CSS), which beats a plain element selector. */
+ion-input.ion-valid,
+ion-textarea.ion-valid {
+  --highlight-color-valid: var(--ion-color-tertiary);
+}

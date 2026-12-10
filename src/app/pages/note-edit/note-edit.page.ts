@@ -1,5 +1,6 @@
 import type { OnInit } from '@angular/core';
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   IonBackButton,
   IonButton,
@@ -29,8 +30,13 @@ import type { MediaType } from '../../models/note.model';
 import { LocationService } from '../../services/location.service';
 import { NotesStore } from '../../services/notes-store.service';
 import { errorMessage } from '../../utils/error-message';
-
-export const TITLE_MAX_LENGTH = 100;
+import {
+  asValidator,
+  CONTENT_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+  validateContent,
+  validateTitle,
+} from '../../utils/validation';
 
 /** Creates a new note at the current location (`/note/new`) or edits one (`/note/:id/edit`). */
 @Component({
@@ -54,6 +60,7 @@ export const TITLE_MAX_LENGTH = 100;
     IonNote,
     IonIcon,
     IonLabel,
+    ReactiveFormsModule,
     MediaCaptureComponent,
   ],
 })
@@ -67,16 +74,19 @@ export class NoteEditPage implements OnInit {
   private readonly toast = inject(ToastController);
 
   protected readonly titleMaxLength = TITLE_MAX_LENGTH;
+  protected readonly contentMaxLength = CONTENT_MAX_LENGTH;
   protected readonly isEdit = computed(() => !!this.id());
-  protected readonly title = signal('');
-  protected readonly content = signal('');
+  /** Form fields with their rules (utils/validation.ts). Ionic shows the error once a field was left. */
+  readonly title = new FormControl('', { nonNullable: true, validators: asValidator(validateTitle) });
+  protected readonly content = new FormControl('', { nonNullable: true, validators: asValidator(validateContent) });
   /** Photo, video or voice message of the note. */
   protected readonly media = signal<MediaDraft>({ kind: 'none' });
   /** Media of the note when the page was opened, to delete it if replaced or removed. */
   private originalMedia: { url: string; type: MediaType } | null = null;
   protected readonly saving = signal(false);
   protected readonly loading = signal(false);
-  protected readonly canSave = computed(() => this.title().trim().length > 0 && !this.saving() && !this.loading());
+  /** Saving or loading: the save button is disabled. */
+  protected readonly busy = computed(() => this.saving() || this.loading());
   /**
    * When editing a note away from its place, only the title may be changed:
    * the content stays hidden, just like on the detail page.
@@ -96,8 +106,8 @@ export class NoteEditPage implements OnInit {
     this.loading.set(true);
     try {
       const note = await this.store.get(id);
-      this.title.set(note.title);
-      this.content.set(note.content ?? '');
+      this.title.setValue(note.title);
+      this.content.setValue(note.content ?? '');
       if (note.media_url && note.media_type) {
         this.originalMedia = { url: note.media_url, type: note.media_type };
         this.media.set({ kind: 'existing', ...this.originalMedia });
@@ -111,9 +121,16 @@ export class NoteEditPage implements OnInit {
   }
 
   async save(): Promise<void> {
-    if (!this.canSave()) return;
-    const title = this.title().trim();
-    const content = this.content().trim() || null;
+    if (this.busy()) return;
+    // The content is not checked while it is locked (it is hidden and cannot be changed then)
+    if (this.title.invalid || (!this.contentLocked() && this.content.invalid)) {
+      this.title.markAsTouched();
+      this.content.markAsTouched();
+      await this.showToast('Bitte prüfe die rot markierten Felder.', 'warning');
+      return;
+    }
+    const title = this.title.value.trim();
+    const content = this.content.value.trim() || null;
     const id = this.id();
     this.saving.set(true);
     let uploadedUrl: string | null = null;
