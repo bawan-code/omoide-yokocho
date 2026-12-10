@@ -42,6 +42,8 @@
   --oy-compass-ring: #E8A33D;
   --oy-note-near: #C8402E;
   --oy-note-far: #2E3A59;
+  /* Small red text: primary is only 4.4:1 on paper, so the darker shade is used (docs/theme.md) */
+  --oy-text-accent: #B03828;
 
   /* Steps between background and text, used by Ionic for borders and muted text */
   --ion-background-color-step-50: #ece6dd;
@@ -127,6 +129,7 @@
   --oy-compass-ring: #F0B55A;
   --oy-note-near: #E0584A;
   --oy-note-far: #8C9BC7;
+  --oy-text-accent: #E0584A;
 
   /* Steps between background and text, used by Ionic for borders and muted text */
   --ion-background-color-step-50: #201e28;
