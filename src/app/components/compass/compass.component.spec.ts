@@ -31,6 +31,15 @@ describe('CompassComponent', () => {
     expect(element().textContent).toContain('140 m');
   });
 
+  it('draws notes up to 1 km on the edge and hides notes further away', () => {
+    fixture.componentRef.setInput('notes', [note('a', 800, 0), note('b', 1000, 90), note('c', 1001, 180)]);
+    fixture.detectChanges();
+
+    expect(element().querySelectorAll('g.note')).toHaveLength(2);
+    expect(element().querySelectorAll('g.note.out-of-range')).toHaveLength(2);
+    expect(element().querySelector('g.note[aria-label^="Notiz c"]')).toBeNull();
+  });
+
   it('places a note straight ahead at the top of the dial', () => {
     fixture.componentRef.setInput('notes', [note('a', 500, 0)]);
     fixture.detectChanges();

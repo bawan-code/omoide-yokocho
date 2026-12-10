@@ -10,6 +10,9 @@ export const UNLOCK_RADIUS_M = 25;
 /** Notes further away than this are drawn on the outer edge of the compass. */
 export const COMPASS_RANGE_M = 500;
 
+/** Notes further away than this are not shown on the compass at all. */
+export const COMPASS_HIDE_M = 1000;
+
 const EARTH_RADIUS_M = 6_371_000;
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
 const toDegrees = (radians: number): number => (radians * 180) / Math.PI;

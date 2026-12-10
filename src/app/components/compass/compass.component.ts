@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 
 import type { LocatedNote } from '../../services/notes-store.service';
-import { COMPASS_RANGE_M, formatDistance, UNLOCK_RADIUS_M } from '../../utils/geo';
+import { COMPASS_HIDE_M, COMPASS_RANGE_M, formatDistance, UNLOCK_RADIUS_M } from '../../utils/geo';
 
 /** Centre and radius of the dial in SVG units (viewBox 0 0 300 300). */
 const CENTER = 150;
@@ -14,7 +14,7 @@ interface CompassDot {
   y: number;
   label: string;
   unlocked: boolean;
-  /** Further away than the compass range, drawn on the edge. */
+  /** Further away than the compass range (but within COMPASS_HIDE_M), drawn on the edge. */
   outOfRange: boolean;
 }
 
@@ -60,6 +60,7 @@ export class CompassComponent {
   protected readonly midRadius = radiusFor(COMPASS_RANGE_M / 4);
   protected readonly midLabel = formatDistance(COMPASS_RANGE_M / 4);
   protected readonly rangeLabel = formatDistance(COMPASS_RANGE_M);
+  protected readonly hideLabel = `${COMPASS_HIDE_M / 1000} km`;
 
   protected readonly cardinals = [
     { label: 'N', ...pointAt(0, RADIUS - 20), north: true },
@@ -82,7 +83,8 @@ export class CompassComponent {
 
   protected readonly dots = computed<CompassDot[]>(() =>
     this.notes()
-      .filter((item) => item.distance !== null && item.bearing !== null)
+      // Unknown position or further than 1 km: no dot
+      .filter((item) => item.distance !== null && item.bearing !== null && item.distance <= COMPASS_HIDE_M)
       .map((item) => {
         const { x, y } = pointAt(item.bearing!, radiusFor(item.distance!));
         return {
