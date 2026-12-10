@@ -61,15 +61,22 @@
     }
   </g>
 
-  <!-- Lantern in the centre (does not turn): the body is the unlock zone, the needle points north -->
-  @let lit = litNote();
+  <!--
+    Lantern in the centre (does not turn): the body is the unlock zone.
+    Without unlocked notes the needle points north; otherwise the lantern shows how many notes it holds.
+  -->
+  @let unlocked = unlockedNotes().length;
   <g
     class="lantern"
-    [class.lit]="!!lit"
-    [attr.role]="lit ? 'button' : null"
-    [attr.tabindex]="lit ? 0 : null"
-    [attr.aria-hidden]="lit ? null : 'true'"
-    [attr.aria-label]="lit ? 'Erinnerung öffnen: ' + lit.note.title : null"
+    [class.lit]="unlocked > 0"
+    [attr.role]="unlocked ? 'button' : null"
+    [attr.tabindex]="unlocked ? 0 : null"
+    [attr.aria-hidden]="unlocked ? null : 'true'"
+    [attr.aria-label]="
+      unlocked === 1
+        ? 'Erinnerung öffnen: ' + unlockedNotes()[0].note.title
+        : unlocked + ' Erinnerungen entsperrt, nächste öffnen'
+    "
     (click)="openLitNote()"
     (keydown.enter)="openLitNote()"
   >
@@ -84,22 +91,31 @@
       <rect class="cap" x="402" y="748" width="220" height="44" rx="14" />
       <path class="tassel" d="M490 792 L478 890 M512 792 L512 900 M534 792 L546 890" />
     </g>
-    <!-- Compass needle: turns with the dial, so the light tip always points to 北 (north) -->
-    <g [attr.transform]="dialTransform() + ' ' + lanternTransform">
-      <path class="needle-north" d="M512 360 L566 520 L458 520 Z" />
-      <path class="needle-south" d="M512 680 L566 520 L458 520 Z" />
-      <circle class="needle-pin" cx="512" cy="520" r="18" />
-    </g>
+    @if (unlocked > 0) {
+      <!-- Number of memories the lantern holds -->
+      <text class="count" [class.small]="unlocked > 9" [attr.x]="center" [attr.y]="center">{{ unlocked }}</text>
+    } @else {
+      <!-- Compass needle: turns with the dial, so the light tip always points to 北 (north) -->
+      <g [attr.transform]="dialTransform() + ' ' + lanternTransform">
+        <path class="needle-north" d="M512 360 L566 520 L458 520 Z" />
+        <path class="needle-south" d="M512 680 L566 520 L458 520 Z" />
+        <circle class="needle-pin" cx="512" cy="520" r="18" />
+      </g>
+    }
   </g>
 
   <!-- Notes as floating lights: turn with the viewing direction, drawn above the lantern -->
   <g [attr.transform]="dialTransform()">
     @for (dot of dots(); track dot.id) {
+      <!-- Consumed: flies into the lantern when the user arrives. Released: flies back out when leaving. -->
       <g
         class="note"
-        [class.unlocked]="dot.unlocked"
         [class.out-of-range]="dot.outOfRange"
         [attr.transform]="'translate(' + dot.x + ' ' + dot.y + ')'"
+        [style.--to-center-x]="dot.toCenterX"
+        [style.--to-center-y]="dot.toCenterY"
+        [animate.enter]="dot.released ? 'released' : ''"
+        (animate.leave)="onDotLeave($event, dot.id)"
         role="button"
         tabindex="0"
         [attr.aria-label]="dot.title + ', ' + dot.label"
@@ -110,10 +126,7 @@
         <circle class="halo" r="13" fill="url(#oy-orb)" />
         <circle class="core" r="5" />
         <g [attr.transform]="'rotate(' + uprightRotation() + ')'">
-          <!-- At the note it is inside the lantern: no distance needed -->
-          @if (!dot.unlocked) {
-            <text class="distance" y="19">{{ dot.label }}</text>
-          }
+          <text class="distance" y="19">{{ dot.label }}</text>
         </g>
       </g>
     }

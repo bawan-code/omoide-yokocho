@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
@@ -60,8 +60,33 @@ export class CompassPage {
     return `${heading}° ${compassDirection(heading)}`;
   });
 
+  /** Notes the user is at, closest first. Several of them can be swiped through. */
+  protected readonly unlockedNotes = computed(() =>
+    this.store
+      .located()
+      .filter((item) => item.unlocked)
+      .sort((a, b) => a.distance! - b.distance!),
+  );
+  /** Card shown in the carousel (for the dots below it). */
+  protected readonly activeSlide = signal(0);
+
   constructor() {
     addIcons({ add, lockClosed, lockOpen, navigate, pulse });
+    // Fewer cards than before (a note was left): keep the dot on an existing card
+    effect(() => {
+      const last = Math.max(this.unlockedNotes().length - 1, 0);
+      if (this.activeSlide() > last) this.activeSlide.set(last);
+    });
+  }
+
+  /** Swiping: the card that fills most of the carousel is the active one. */
+  onCarouselScroll(carousel: HTMLElement): void {
+    if (carousel.clientWidth > 0) this.activeSlide.set(Math.round(carousel.scrollLeft / carousel.clientWidth));
+  }
+
+  /** Tapping a dot scrolls to its card. */
+  showSlide(carousel: HTMLElement, index: number): void {
+    carousel.scrollTo({ left: index * carousel.clientWidth, behavior: 'smooth' });
   }
 
   openNote(id: string): void {

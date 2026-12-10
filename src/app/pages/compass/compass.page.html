@@ -28,39 +28,79 @@
       </span>
       <span>Blick: {{ headingLabel() }}</span>
     </div>
-    } @if (store.nearest(); as nearest) {
-    <div class="nearest" [class.unlocked]="nearest.unlocked">
-      <ion-icon [name]="nearest.unlocked ? 'lock-open' : 'lock-closed'" aria-hidden="true"></ion-icon>
-      <div class="nearest-text">
-        @if (nearest.unlocked) {
-        <strong>Du bist bei «{{ nearest.note.title }}»</strong>
-        } @else {
-        <strong>Nächste Erinnerung: «{{ nearest.note.title }}»</strong>
-        <span>noch {{ formatDistance(nearest.distance! - unlockRadius) }} bis zum Entsperren</span>
-        @if (proximity.vibration(); as vibration) {
-        <div class="vibration" [attr.aria-label]="'Vibration ' + (vibration.intensity * 100 | number: '1.0-0') + ' %'">
-          <ion-icon name="pulse" aria-hidden="true"></ion-icon>
-          <div class="bar"><div [style.width.%]="vibration.intensity * 100"></div></div>
-        </div>
-        } }
-      </div>
-      <ion-button size="small" [fill]="nearest.unlocked ? 'solid' : 'outline'" (click)="openNote(nearest.note.id)">
-        {{ nearest.unlocked ? 'Öffnen' : 'Details' }}
-      </ion-button>
-    </div>
-    } @else if (store.notes().length === 0 && !store.loading()) {
-    <p class="message small">Noch keine Erinnerungen. Tippe auf +, um hier eine zu hinterlassen.</p>
     }
 
-    <!-- The dial is centred in the remaining space -->
-    <div class="dial">
-      <app-compass-dial
-        [notes]="store.located()"
-        [heading]="headingService.heading()"
-        [showLegend]="settings.compassDetails()"
-        (noteSelected)="openNote($event)"
-      ></app-compass-dial>
+    <!-- Card area: centred between the header and the compass -->
+    <div class="cards">
+      @if (unlockedNotes().length > 0) {
+      <!-- At one or more notes: one card each, swipe left/right if there are several -->
+      <div
+        #carousel
+        class="carousel"
+        [attr.aria-roledescription]="unlockedNotes().length > 1 ? 'Karussell' : null"
+        (scroll)="onCarouselScroll(carousel)"
+      >
+        @for (item of unlockedNotes(); track item.note.id; let i = $index) {
+        <div
+          class="slide"
+          [attr.aria-label]="unlockedNotes().length > 1 ? 'Erinnerung ' + (i + 1) + ' von ' + unlockedNotes().length : null"
+        >
+          <div class="nearest unlocked">
+            <ion-icon name="lock-open" aria-hidden="true"></ion-icon>
+            <div class="nearest-text">
+              <strong>Du bist bei «{{ item.note.title }}»</strong>
+              @if (unlockedNotes().length > 1) {
+              <span>{{ i + 1 }} von {{ unlockedNotes().length }} · wischen für weitere</span>
+              }
+            </div>
+            <ion-button size="small" (click)="openNote(item.note.id)">Öffnen</ion-button>
+          </div>
+        </div>
+        }
+      </div>
+      @if (unlockedNotes().length > 1) {
+      <div class="pager">
+        @for (item of unlockedNotes(); track item.note.id; let i = $index) {
+        <button
+          type="button"
+          [class.active]="i === activeSlide()"
+          [attr.aria-label]="'Zu Erinnerung ' + (i + 1)"
+          (click)="showSlide(carousel, i)"
+        ></button>
+        }
+      </div>
+      } } @else if (store.nearest(); as nearest) {
+      <div class="nearest">
+        <ion-icon name="lock-closed" aria-hidden="true"></ion-icon>
+        <div class="nearest-text">
+          <strong>Nächste Erinnerung: «{{ nearest.note.title }}»</strong>
+          <span>noch {{ formatDistance(nearest.distance! - unlockRadius) }} bis zum Entsperren</span>
+          @if (proximity.vibration(); as vibration) {
+          <div
+            class="vibration"
+            [attr.aria-label]="'Vibration ' + (vibration.intensity * 100 | number: '1.0-0') + ' %'"
+          >
+            <ion-icon name="pulse" aria-hidden="true"></ion-icon>
+            <div class="bar"><div [style.width.%]="vibration.intensity * 100"></div></div>
+          </div>
+          }
+        </div>
+        <ion-button size="small" fill="outline" (click)="openNote(nearest.note.id)">Details</ion-button>
+      </div>
+      } @else if (store.notes().length === 0 && !store.loading()) {
+      <p class="message small">Noch keine Erinnerungen. Tippe auf +, um hier eine zu hinterlassen.</p>
+      }
+    </div>
 
+    <app-compass-dial
+      [notes]="store.located()"
+      [heading]="headingService.heading()"
+      [showLegend]="settings.compassDetails()"
+      (noteSelected)="openNote($event)"
+    ></app-compass-dial>
+
+    <!-- Same height as the card area, so the compass stays in the middle -->
+    <div class="below">
       @if (!headingService.available()) {
       <div class="message small">
         <p>Kein Kompass-Sensor aktiv: Norden ist oben.</p>

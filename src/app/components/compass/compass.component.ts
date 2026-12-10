@@ -1,4 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
+import type { AnimationCallbackEvent } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 
 import type { LocatedNote } from '../../services/notes-store.service';
 import { COMPASS_HIDE_M, COMPASS_RANGE_M, formatDistance, UNLOCK_RADIUS_M } from '../../utils/geo';
@@ -8,7 +9,7 @@ const CENTER = 150;
 const RADIUS = 128;
 /**
  * Half width of the lantern body in the centre. The lantern body is the unlock zone:
- * notes within UNLOCK_RADIUS_M are drawn inside it.
+ * notes within UNLOCK_RADIUS_M are "consumed" by the lantern (no dot, the lantern shows the count).
  */
 const LANTERN_RADIUS = 34;
 /** The lantern is drawn in the 1024 × 1024 box of the app icon (body: centre 512/520, half width 236). */
@@ -20,7 +21,11 @@ interface CompassDot {
   x: number;
   y: number;
   label: string;
-  unlocked: boolean;
+  /** Way to the lantern in the centre (CSS translate), used by the consume/release animation. */
+  toCenterX: string;
+  toCenterY: string;
+  /** The note was in the lantern before and is now leaving it again (release animation). */
+  released: boolean;
   /** Further away than the compass range (but within COMPASS_HIDE_M), drawn on the edge. */
   outOfRange: boolean;
 }
@@ -134,34 +139,70 @@ export class CompassComponent {
   protected readonly dialTransform = computed(() => `rotate(${-this.heading()} ${CENTER} ${CENTER})`);
   /** Keeps text upright while the dial turns. */
   protected readonly uprightRotation = computed(() => this.heading());
-  /** The note the user is at (closest one). The lantern lights up and opens it when tapped. */
-  protected readonly litNote = computed(
-    () =>
-      this.notes()
-        .filter((item) => item.unlocked)
-        .sort((a, b) => a.distance! - b.distance!)[0] ?? null,
+  /** Notes the user is at, closest first. They are inside the lantern. */
+  protected readonly unlockedNotes = computed(() =>
+    this.notes()
+      .filter((item) => item.unlocked)
+      .sort((a, b) => a.distance! - b.distance!),
   );
 
+  /** Ids in the lantern now and at the previous position update, to see which notes just left it. */
+  private readonly lanternIds = linkedSignal<Set<string>, { now: Set<string>; before: Set<string> }>({
+    source: () => new Set(this.unlockedNotes().map((item) => item.note.id)),
+    computation: (now, previous) => ({ now, before: previous?.value.now ?? new Set() }),
+  });
+
+  /**
+   * A dot is removed: if its note is now in the lantern, it flies into it first ("consumed").
+   * Otherwise (further than 1 km, deleted) it simply disappears.
+   */
+  protected onDotLeave(event: AnimationCallbackEvent, id: string): void {
+    const element = event.target as Element;
+    if (!this.lanternIds().now.has(id)) {
+      event.animationComplete();
+      return;
+    }
+    let done = false;
+    const finish = (): void => {
+      if (done) return;
+      done = true;
+      event.animationComplete();
+    };
+    element.addEventListener('animationend', (e) => e.target === element && finish());
+    element.classList.add('consumed');
+    // Fallback if no animation runs (e.g. reduced motion)
+    setTimeout(finish, 1200);
+  }
+
+  /** Tapping the lit lantern opens the closest unlocked note. */
   protected openLitNote(): void {
-    const item = this.litNote();
+    const item = this.unlockedNotes()[0];
     if (item) this.noteSelected.emit(item.note.id);
   }
 
-  protected readonly dots = computed<CompassDot[]>(() =>
-    this.notes()
-      // Unknown position or further than 1 km: no dot
-      .filter((item) => item.distance !== null && item.bearing !== null && item.distance <= COMPASS_HIDE_M)
-      .map((item) => {
-        const { x, y } = pointAt(item.bearing!, radiusFor(item.distance!));
-        return {
-          id: item.note.id,
-          title: item.note.title,
-          x,
-          y,
-          label: formatDistance(item.distance!),
-          unlocked: item.unlocked,
-          outOfRange: item.distance! > COMPASS_RANGE_M,
-        };
-      }),
-  );
+  protected readonly dots = computed<CompassDot[]>(() => {
+    const before = this.lanternIds().before;
+    return (
+      this.notes()
+        // Unknown position, further than 1 km or consumed by the lantern: no dot
+        .filter(
+          (item) =>
+            item.distance !== null && item.bearing !== null && item.distance <= COMPASS_HIDE_M && !item.unlocked,
+        )
+        .map((item) => {
+          const { x, y } = pointAt(item.bearing!, radiusFor(item.distance!));
+          return {
+            id: item.note.id,
+            title: item.note.title,
+            x,
+            y,
+            label: formatDistance(item.distance!),
+            toCenterX: `${CENTER - x}px`,
+            toCenterY: `${CENTER - y}px`,
+            released: before.has(item.note.id),
+            outOfRange: item.distance! > COMPASS_RANGE_M,
+          };
+        })
+    );
+  });
 }

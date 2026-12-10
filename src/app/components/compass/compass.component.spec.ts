@@ -21,15 +21,26 @@ describe('CompassComponent', () => {
     fixture = TestBed.createComponent(CompassComponent);
   });
 
-  it('draws one dot per note with a known position', () => {
+  it('draws one dot per locked note with a known position', () => {
     fixture.componentRef.setInput('notes', [note('a', 18, 50), note('b', 140, 210), note('c', null, null)]);
     fixture.detectChanges();
 
-    expect(element().querySelectorAll('g.note')).toHaveLength(2);
-    expect(element().querySelectorAll('g.note.unlocked')).toHaveLength(1);
-    // Unlocked: inside the lantern without a distance label
+    // a is unlocked and consumed by the lantern, c has no position
+    expect(element().querySelectorAll('g.note')).toHaveLength(1);
     expect(element().textContent).not.toContain('18 m');
     expect(element().textContent).toContain('140 m');
+  });
+
+  it('shows the number of unlocked notes in the lantern instead of the needle', () => {
+    fixture.componentRef.setInput('notes', [note('a', 140, 90)]);
+    fixture.detectChanges();
+    expect(element().querySelector('.needle-north')).not.toBeNull();
+    expect(element().querySelector('.count')).toBeNull();
+
+    fixture.componentRef.setInput('notes', [note('a', 140, 90), note('b', 12, 0), note('c', 20, 180)]);
+    fixture.detectChanges();
+    expect(element().querySelector('.needle-north')).toBeNull();
+    expect(element().querySelector('.count')?.textContent?.trim()).toBe('2');
   });
 
   it('draws notes up to 1 km on the edge and hides notes further away', () => {
