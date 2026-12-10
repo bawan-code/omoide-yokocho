@@ -38,10 +38,6 @@
   --ion-tab-bar-color: #6B6880;
   --ion-tab-bar-color-selected: #C8402E;
 
-  /* Compass (components/compass) */
-  --oy-compass-ring: #E8A33D;
-  --oy-note-near: #C8402E;
-  --oy-note-far: #2E3A59;
   /* Small red text: primary is only 4.4:1 on paper, so the darker shade is used (docs/theme.md) */
   --oy-text-accent: #B03828;
 
@@ -125,10 +121,7 @@
   --ion-tab-bar-color: #9A94A8;
   --ion-tab-bar-color-selected: #E0584A;
 
-  /* Compass (components/compass) */
-  --oy-compass-ring: #F0B55A;
-  --oy-note-near: #E0584A;
-  --oy-note-far: #8C9BC7;
+  /* Small red text (see above) */
   --oy-text-accent: #E0584A;
 
   /* Steps between background and text, used by Ionic for borders and muted text */

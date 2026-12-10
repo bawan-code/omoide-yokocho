@@ -1,14 +1,46 @@
-<svg viewBox="0 0 300 300" class="compass" role="group" aria-label="Kompass mit deinen Erinnerungen">
-  <circle class="face" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius + 12" />
+<!-- viewBox starts at the edge of the dial (radius 140 around 150/150), so it uses the full width -->
+<svg viewBox="10 10 280 280" class="compass" role="group" aria-label="Kompass mit deinen Erinnerungen">
+  <defs>
+    <radialGradient id="oy-sky" cx="50%" cy="50%" r="50%">
+      <stop offset="0" class="sky-inner" />
+      <stop offset="1" class="sky-outer" />
+    </radialGradient>
+    <radialGradient id="oy-lantern-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" class="glow-inner" />
+      <stop offset="1" class="glow-outer" />
+    </radialGradient>
+    <radialGradient id="oy-lantern-paper" cx="42%" cy="40%" r="65%">
+      <stop offset="0" class="paper-light" />
+      <stop offset="1" class="paper" />
+    </radialGradient>
+    <radialGradient id="oy-orb" cx="50%" cy="50%" r="50%">
+      <stop offset="0" class="orb-inner" />
+      <stop offset="1" class="orb-outer" />
+    </radialGradient>
+    <filter id="oy-blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" />
+    </filter>
+  </defs>
 
-  <!-- Own position: the arrow always points straight ahead (drawn below the note dots) -->
-  <path class="me" d="M150 134 L160 162 L150 156 L140 162 Z" />
+  <!-- Night sky -->
+  <circle class="sky" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius + 12" fill="url(#oy-sky)" />
 
-  <!-- Everything in this group turns with the viewing direction -->
+  <!-- Sky, ring and directions: turn with the viewing direction -->
   <g [attr.transform]="dialTransform()">
+    @for (star of stars; track $index) {
+      <circle
+        class="star"
+        [attr.cx]="star.x"
+        [attr.cy]="star.y"
+        [attr.r]="star.r"
+        [style.animation-delay.s]="star.delay"
+      />
+    }
+
+    <circle class="ring-glow" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius" filter="url(#oy-blur)" />
     <circle class="ring" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius" />
+    <circle class="ring-inner" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius - 13" />
     <circle class="mid" [attr.cx]="center" [attr.cy]="center" [attr.r]="midRadius" />
-    <circle class="unlock-zone" [attr.cx]="center" [attr.cy]="center" [attr.r]="unlockRadius" />
 
     @for (tick of ticks; track $index) {
       <line
@@ -22,17 +54,46 @@
     }
 
     @for (cardinal of cardinals; track cardinal.label) {
-      <text
-        class="cardinal"
-        [class.north]="cardinal.north"
-        [attr.x]="cardinal.x"
-        [attr.y]="cardinal.y"
-        [attr.transform]="'rotate(' + uprightRotation() + ' ' + cardinal.x + ' ' + cardinal.y + ')'"
-      >
-        {{ cardinal.label }}
-      </text>
+      <g class="cardinal" [class.north]="cardinal.north" [attr.transform]="cardinal.transform">
+        <text class="kanji" y="-2">{{ cardinal.kanji }}</text>
+        <text class="latin" y="10">{{ cardinal.label }}</text>
+      </g>
     }
+  </g>
 
+  <!-- Lantern in the centre (does not turn): the body is the unlock zone, the needle points north -->
+  @let lit = litNote();
+  <g
+    class="lantern"
+    [class.lit]="!!lit"
+    [attr.role]="lit ? 'button' : null"
+    [attr.tabindex]="lit ? 0 : null"
+    [attr.aria-hidden]="lit ? null : 'true'"
+    [attr.aria-label]="lit ? 'Erinnerung öffnen: ' + lit.note.title : null"
+    (click)="openLitNote()"
+    (keydown.enter)="openLitNote()"
+  >
+    <circle class="lantern-glow" [attr.cx]="center" [attr.cy]="center" r="62" fill="url(#oy-lantern-glow)" />
+    <g [attr.transform]="lanternTransform">
+      <line class="ink" x1="512" y1="150" x2="512" y2="262" stroke-width="12" />
+      <rect class="cap" x="402" y="250" width="220" height="44" rx="14" />
+      <ellipse class="body" cx="512" cy="520" rx="236" ry="252" fill="url(#oy-lantern-paper)" />
+      @for (rib of ribs; track $index) {
+        <path class="rib" [attr.d]="rib" />
+      }
+      <rect class="cap" x="402" y="748" width="220" height="44" rx="14" />
+      <path class="tassel" d="M490 792 L478 890 M512 792 L512 900 M534 792 L546 890" />
+    </g>
+    <!-- Compass needle: turns with the dial, so the light tip always points to 北 (north) -->
+    <g [attr.transform]="dialTransform() + ' ' + lanternTransform">
+      <path class="needle-north" d="M512 360 L566 520 L458 520 Z" />
+      <path class="needle-south" d="M512 680 L566 520 L458 520 Z" />
+      <circle class="needle-pin" cx="512" cy="520" r="18" />
+    </g>
+  </g>
+
+  <!-- Notes as floating lights: turn with the viewing direction, drawn above the lantern -->
+  <g [attr.transform]="dialTransform()">
     @for (dot of dots(); track dot.id) {
       <g
         class="note"
@@ -46,12 +107,13 @@
         (keydown.enter)="noteSelected.emit(dot.id)"
       >
         <circle class="hit" r="18" />
-        <circle class="dot" r="9" />
+        <circle class="halo" r="13" fill="url(#oy-orb)" />
+        <circle class="core" r="5" />
         <g [attr.transform]="'rotate(' + uprightRotation() + ')'">
-          @if (dot.unlocked) {
-            <path class="check" d="M-4 0 L-1 3 L4 -3" />
+          <!-- At the note it is inside the lantern: no distance needed -->
+          @if (!dot.unlocked) {
+            <text class="distance" y="19">{{ dot.label }}</text>
           }
-          <text class="distance" y="22">{{ dot.label }}</text>
         </g>
       </g>
     }
@@ -59,6 +121,7 @@
 </svg>
 
 <div class="legend" aria-hidden="true">
-  <span>Innerer Kreis: {{ midLabel }}</span>
+  <span>Laterne: {{ unlockLabel }}</span>
+  <span>Kreis: {{ midLabel }}</span>
   <span>Rand: {{ rangeLabel }} – {{ hideLabel }}</span>
 </div>

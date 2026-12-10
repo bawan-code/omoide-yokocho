@@ -27,7 +27,8 @@ describe('CompassComponent', () => {
 
     expect(element().querySelectorAll('g.note')).toHaveLength(2);
     expect(element().querySelectorAll('g.note.unlocked')).toHaveLength(1);
-    expect(element().textContent).toContain('18 m');
+    // Unlocked: inside the lantern without a distance label
+    expect(element().textContent).not.toContain('18 m');
     expect(element().textContent).toContain('140 m');
   });
 
@@ -56,6 +57,21 @@ describe('CompassComponent', () => {
 
     const dial = element().querySelector('svg > g');
     expect(dial?.getAttribute('transform')).toBe('rotate(-90 150 150)');
+  });
+
+  it('lights the lantern at a note and opens it when tapped', () => {
+    const selected: string[] = [];
+    fixture.componentInstance.noteSelected.subscribe((id) => selected.push(id));
+    fixture.componentRef.setInput('notes', [note('a', 140, 90)]);
+    fixture.detectChanges();
+    const lantern = (): SVGGElement => element().querySelector('g.lantern') as SVGGElement;
+    expect(lantern().classList).not.toContain('lit');
+
+    fixture.componentRef.setInput('notes', [note('a', 140, 90), note('b', 12, 0)]);
+    fixture.detectChanges();
+    expect(lantern().classList).toContain('lit');
+    lantern().dispatchEvent(new MouseEvent('click'));
+    expect(selected).toEqual(['b']);
   });
 
   it('emits the id of a tapped note', () => {
