@@ -33,6 +33,7 @@ describe('SettingsPage', () => {
     fixture.detectChanges();
     await fixture.whenStable(); // stored name filled in
 
+    fixture.componentInstance.startChangingUser();
     fixture.componentInstance.username.setValue('bawan mahmud');
     await fixture.componentInstance.saveUsername();
     fixture.detectChanges();
@@ -41,7 +42,7 @@ describe('SettingsPage', () => {
     const input = (fixture.nativeElement as HTMLElement).querySelector('ion-input');
     expect(fixture.componentInstance.username.touched).toBe(true);
     expect(input?.classList).toContain('ng-invalid');
-    expect(input?.errorText).toContain('Gespeichert bleibt «tester».');
+    expect(input?.errorText).toContain('Angemeldet bleibt «tester».');
   });
 
   it('saves a valid username', async () => {
@@ -49,11 +50,31 @@ describe('SettingsPage', () => {
     fixture.detectChanges();
     await fixture.whenStable(); // stored name filled in
 
+    fixture.componentInstance.startChangingUser();
     fixture.componentInstance.username.setValue('  bawan  ');
     await fixture.componentInstance.saveUsername();
     fixture.detectChanges();
 
     expect(settings.username()).toBe('bawan');
     expect(fixture.componentInstance.username.valid).toBe(true);
+  });
+
+  it('shows who is signed in and opens the name field only for changing the user', async () => {
+    const fixture = TestBed.createComponent(SettingsPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector('.profile .memory-title')?.textContent).toContain('Angemeldet als tester');
+    expect(element.querySelector('ion-input')).toBeNull();
+
+    fixture.componentInstance.startChangingUser();
+    fixture.detectChanges();
+    expect(element.querySelector('ion-input')).not.toBeNull();
+
+    fixture.componentInstance.cancelChangingUser();
+    fixture.detectChanges();
+    expect(element.querySelector('ion-input')).toBeNull();
+    expect(settings.username()).toBe('tester');
   });
 });

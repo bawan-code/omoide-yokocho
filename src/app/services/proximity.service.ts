@@ -78,6 +78,25 @@ export class ProximityService {
     }
   }
 
+  /**
+   * Plays how it feels to walk towards a memory: slow, light pulses that get faster and stronger
+   * (settings: "Vibration testen").
+   */
+  async demo(): Promise<void> {
+    const steps: { strength: VibrationStrength; pauseMs: number }[] = [
+      { strength: 'light', pauseMs: 900 },
+      { strength: 'light', pauseMs: 700 },
+      { strength: 'medium', pauseMs: 550 },
+      { strength: 'medium', pauseMs: 400 },
+      { strength: 'heavy', pauseMs: 300 },
+      { strength: 'heavy', pauseMs: 0 },
+    ];
+    for (const { strength, pauseMs } of steps) {
+      await this.pulse(strength);
+      if (pauseMs) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    }
+  }
+
   /** Vibration loop: one pulse, then wait for the interval that belongs to the current distance. */
   private tick(): void {
     const pattern = this.active() ? this.vibration() : null;

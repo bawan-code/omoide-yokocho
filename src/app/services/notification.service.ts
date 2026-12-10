@@ -42,6 +42,19 @@ export class NotificationService {
     }
   }
 
+  /**
+   * Current permission without asking: `granted`, `denied` (blocked in the system settings)
+   * or `prompt` (not decided yet, or unknown).
+   */
+  async permissionState(): Promise<'granted' | 'denied' | 'prompt'> {
+    try {
+      const { display } = await LocalNotifications.checkPermissions();
+      return display === 'granted' ? 'granted' : display === 'denied' ? 'denied' : 'prompt';
+    } catch {
+      return 'prompt';
+    }
+  }
+
   /** Shows "Du bist an einem besonderen Ort" for a note. */
   async notifyNearby(note: Note): Promise<void> {
     try {
