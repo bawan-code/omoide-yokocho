@@ -9,3 +9,93 @@
   text-align: center;
   color: var(--ion-color-medium);
 }
+
+.section-title {
+  margin: 20px 16px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+
+  &.here {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ion-color-primary);
+
+    ion-icon {
+      font-size: 16px;
+      color: var(--ion-color-secondary);
+    }
+  }
+}
+
+/* Unlocked notes: a card that glows warmly like a lit paper lantern */
+.here-list {
+  padding: 4px 12px 8px;
+  background: transparent;
+
+  ion-item-sliding.here {
+    margin-bottom: 12px;
+    border-radius: 14px;
+    border: 1.5px solid var(--ion-color-secondary);
+    animation: lantern-glow 2.6s ease-in-out infinite;
+  }
+
+  ion-item {
+    --background: linear-gradient(
+      100deg,
+      rgba(var(--ion-color-secondary-rgb), 0.22),
+      rgba(var(--ion-color-primary-rgb), 0.08) 70%
+    );
+    --border-radius: 14px;
+  }
+
+  ion-icon[slot='start'] {
+    border-radius: 50%;
+    animation: lantern-pulse 2.6s ease-in-out infinite;
+  }
+
+  h2 {
+    font-weight: 600;
+  }
+}
+
+.here-hint {
+  color: var(--ion-color-primary) !important;
+}
+
+@keyframes lantern-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 6px 0 rgba(var(--ion-color-secondary-rgb), 0.35);
+  }
+  50% {
+    box-shadow: 0 0 18px 4px rgba(var(--ion-color-secondary-rgb), 0.6);
+  }
+}
+
+@keyframes lantern-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(var(--ion-color-primary-rgb), 0.45);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 8px rgba(var(--ion-color-primary-rgb), 0);
+  }
+}
+
+/* No animation for users who turned motion off; the glow stays visible */
+@media (prefers-reduced-motion: reduce) {
+  .here-list ion-item-sliding.here,
+  .here-list ion-icon[slot='start'] {
+    animation: none;
+  }
+
+  .here-list ion-item-sliding.here {
+    box-shadow: 0 0 12px 2px rgba(var(--ion-color-secondary-rgb), 0.5);
+  }
+}

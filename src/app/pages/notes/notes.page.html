@@ -34,10 +34,30 @@
     <p>Noch keine Erinnerungen.</p>
     <p>Erstelle eine auf dem Kompass mit +.</p>
   </div>
-  } @else {
+  } @else { @if (unlockedNotes().length > 0) {
+  <!-- Notes the user is standing at: shown first, glowing like a lit lantern -->
+  <h2 class="section-title here">
+    <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
+    Hier vor Ort
+  </h2>
+  <ion-list class="here-list" lines="none">
+    @for (item of unlockedNotes(); track item.note.id) {
+    <ng-container *ngTemplateOutlet="noteItem; context: { $implicit: item }"></ng-container>
+    }
+  </ion-list>
+  } @if (lockedNotes().length > 0) { @if (unlockedNotes().length > 0) {
+  <h2 class="section-title">Alle weiteren Erinnerungen</h2>
+  }
   <ion-list>
-    @for (item of store.located(); track item.note.id) { @let note = item.note;
-    <ion-item-sliding #sliding>
+    @for (item of lockedNotes(); track item.note.id) {
+    <ng-container *ngTemplateOutlet="noteItem; context: { $implicit: item }"></ng-container>
+    }
+  </ion-list>
+  } } }
+
+  <ng-template #noteItem let-item>
+    @let note = item.note;
+    <ion-item-sliding #sliding [class.here]="item.unlocked">
       <ion-item [routerLink]="['/note', note.id]" [detail]="true">
         <ion-icon
           slot="start"
@@ -47,10 +67,14 @@
         ></ion-icon>
         <ion-label>
           <h2>{{ note.title }}</h2>
+          @if (item.unlocked) {
+          <p class="here-hint">Du bist hier – deine Erinnerung wartet auf dich</p>
+          } @else {
           <p>
             @if (item.distance !== null) {{{ formatDistance(item.distance) }} · } {{ note.created_at | date:
             'dd.MM.yyyy' }}
           </p>
+          }
         </ion-label>
       </ion-item>
       <ion-item-options side="end">
@@ -62,7 +86,5 @@
         </ion-item-option>
       </ion-item-options>
     </ion-item-sliding>
-    }
-  </ion-list>
-  } }
+  </ng-template>
 </ion-content>

@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { RefresherCustomEvent } from '@ionic/angular';
 import {
@@ -23,7 +23,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { createOutline, lockClosed, lockOpen, trashOutline } from 'ionicons/icons';
+import { createOutline, lockClosed, lockOpen, sparkles, trashOutline } from 'ionicons/icons';
 
 import type { Note } from '../../models/note.model';
 import { NotesStore } from '../../services/notes-store.service';
@@ -37,6 +37,7 @@ import { formatDistance } from '../../utils/geo';
   styleUrls: ['notes.page.scss'],
   imports: [
     DatePipe,
+    NgTemplateOutlet,
     RouterLink,
     IonHeader,
     IonToolbar,
@@ -63,8 +64,13 @@ export class NotesPage {
   private readonly toast = inject(ToastController);
   protected readonly formatDistance = formatDistance;
 
+  /** Notes within the unlock radius: shown in their own list at the top. */
+  protected readonly unlockedNotes = computed(() => this.store.located().filter((item) => item.unlocked));
+  /** All other notes (locked, or no position yet). */
+  protected readonly lockedNotes = computed(() => this.store.located().filter((item) => !item.unlocked));
+
   constructor() {
-    addIcons({ createOutline, lockClosed, lockOpen, trashOutline });
+    addIcons({ createOutline, lockClosed, lockOpen, sparkles, trashOutline });
   }
 
   async refresh(event: RefresherCustomEvent): Promise<void> {
