@@ -96,7 +96,10 @@
     </div>
 
     <app-compass-dial
+      #dial
       [notes]="store.located()"
+      [arrivingId]="store.arrival()"
+      (arrived)="onArrived()"
       [heading]="headingService.heading()"
       [showLegend]="settings.compassDetails()"
       (noteSelected)="openNote($event)"
@@ -128,7 +131,7 @@
   </div>
   } @if (settings.username()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-fab-button routerLink="/note/new" aria-label="Neue Erinnerung">
+    <ion-fab-button #fab routerLink="/note/new" aria-label="Neue Erinnerung">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>

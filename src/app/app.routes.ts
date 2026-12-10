@@ -1,14 +1,18 @@
 import type { Routes } from '@angular/router';
 
+import { unsavedChangesGuard } from './pages/note-edit/unsaved-changes.guard';
+
 export const routes: Routes = [
   // Sub-pages without tab bar, opened from the tabs
   {
     path: 'note/new',
     loadComponent: () => import('./pages/note-edit/note-edit.page').then((m) => m.NoteEditPage),
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: 'note/:id/edit',
     loadComponent: () => import('./pages/note-edit/note-edit.page').then((m) => m.NoteEditPage),
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: 'note/:id',

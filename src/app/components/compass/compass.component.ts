@@ -1,5 +1,5 @@
-import type { AnimationCallbackEvent } from '@angular/core';
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import type { AnimationCallbackEvent, ElementRef } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 
 import type { LocatedNote } from '../../services/notes-store.service';
 import { COMPASS_HIDE_M, COMPASS_RANGE_M, formatDistance, UNLOCK_RADIUS_M } from '../../utils/geo';
@@ -150,6 +150,16 @@ export class CompassComponent {
   readonly showLegend = input(true);
   /** Emits the id of a tapped note. */
   readonly noteSelected = output<string>();
+  /** A memory that was just left and is still on its way into the lantern: not counted yet. */
+  readonly arrivingId = input<string | null>(null);
+  /** The light of a new memory has reached the lantern. */
+  readonly arrived = output<void>();
+
+  private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
+  /** Start of the flying light relative to the centre (SVG units), `null` while nothing flies. */
+  protected readonly arrivalStart = signal<{ x: string; y: string } | null>(null);
+  /** Short flare of the lantern when a light arrives. */
+  protected readonly flare = signal(false);
 
   protected readonly center = CENTER;
   protected readonly radius = RADIUS;
@@ -202,12 +212,36 @@ export class CompassComponent {
   protected readonly dialTransform = computed(() => `rotate(${-this.heading()} ${CENTER} ${CENTER})`);
   /** Keeps text upright while the dial turns. */
   protected readonly uprightRotation = computed(() => this.heading());
-  /** Notes the user is at, closest first. They are inside the lantern. */
+  /** Notes the user is at, closest first. They are inside the lantern (an arriving one only once it is there). */
   protected readonly unlockedNotes = computed(() =>
     this.notes()
-      .filter((item) => item.unlocked)
+      .filter((item) => item.unlocked && item.note.id !== this.arrivingId())
       .sort((a, b) => a.distance! - b.distance!),
   );
+
+  /**
+   * Lets the light of a new memory fly from a point on the screen (the + button) into the lantern.
+   * Emits `arrived` when it is there; without animations (reduced motion) right away.
+   */
+  playArrival(from: { x: number; y: number }): void {
+    const svg = this.svg().nativeElement;
+    const matrix = svg.getScreenCTM?.();
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!matrix || reducedMotion) {
+      this.land();
+      return;
+    }
+    const point = new DOMPoint(from.x, from.y).matrixTransform(matrix.inverse());
+    this.arrivalStart.set({ x: `${point.x - CENTER}px`, y: `${point.y - CENTER}px` });
+  }
+
+  /** The flying light has reached the lantern (end of its animation). */
+  protected land(): void {
+    this.arrivalStart.set(null);
+    this.flare.set(true);
+    this.arrived.emit();
+    setTimeout(() => this.flare.set(false), 900);
+  }
 
   /** Ids in the lantern now and at the previous position update, to see which notes just left it. */
   private readonly lanternIds = linkedSignal<Set<string>, { now: Set<string>; before: Set<string> }>({

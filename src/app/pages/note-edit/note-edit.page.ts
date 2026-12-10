@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -13,16 +14,16 @@ import {
   IonLabel,
   IonList,
   IonListHeader,
-  IonNote,
   IonSpinner,
   IonTextarea,
   IonTitle,
   IonToolbar,
+  AlertController,
   NavController,
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { lockClosed } from 'ionicons/icons';
+import { location as locationIcon, lockClosed } from 'ionicons/icons';
 
 import type { MediaDraft } from '../../components/media-capture/media-capture.component';
 import { MediaCaptureComponent } from '../../components/media-capture/media-capture.component';
@@ -30,6 +31,7 @@ import type { MediaType } from '../../models/note.model';
 import { LocationService } from '../../services/location.service';
 import { NotesStore } from '../../services/notes-store.service';
 import { errorMessage } from '../../utils/error-message';
+import { formatDistance, GOOD_ACCURACY_M, UNLOCK_RADIUS_M } from '../../utils/geo';
 import {
   asValidator,
   CONTENT_MAX_LENGTH,
@@ -44,6 +46,7 @@ import {
   templateUrl: 'note-edit.page.html',
   styleUrls: ['note-edit.page.scss'],
   imports: [
+    DecimalPipe,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -57,7 +60,6 @@ import {
     IonTextarea,
     IonButton,
     IonSpinner,
-    IonNote,
     IonIcon,
     IonLabel,
     ReactiveFormsModule,
@@ -69,9 +71,10 @@ export class NoteEditPage implements OnInit {
   readonly id = input<string>();
 
   private readonly store = inject(NotesStore);
-  private readonly location = inject(LocationService);
+  protected readonly location = inject(LocationService);
   private readonly nav = inject(NavController);
   private readonly toast = inject(ToastController);
+  private readonly alert = inject(AlertController);
 
   protected readonly titleMaxLength = TITLE_MAX_LENGTH;
   protected readonly contentMaxLength = CONTENT_MAX_LENGTH;
@@ -87,6 +90,17 @@ export class NoteEditPage implements OnInit {
   protected readonly loading = signal(false);
   /** Saving or loading: the save button is disabled. */
   protected readonly busy = computed(() => this.saving() || this.loading());
+  /** New memory: the current position is not precise enough (see GOOD_ACCURACY_M). */
+  protected readonly inaccurate = computed(() => (this.location.position()?.accuracy ?? 0) > GOOD_ACCURACY_M);
+  /** Editing: how far the user is from the memory, `null` if unknown. */
+  protected readonly distance = computed(() => {
+    const id = this.id();
+    return id ? (this.store.locatedById(id)?.distance ?? null) : null;
+  });
+  protected readonly formatDistance = formatDistance;
+  /** Set after saving, so leaving the page does not ask any more. */
+  private saved = false;
+
   /**
    * When editing a note away from its place, only the title may be changed:
    * the content stays hidden, just like on the detail page.
@@ -97,7 +111,7 @@ export class NoteEditPage implements OnInit {
   });
 
   constructor() {
-    addIcons({ lockClosed });
+    addIcons({ lockClosed, location: locationIcon });
   }
 
   async ngOnInit(): Promise<void> {
@@ -145,12 +159,14 @@ export class NoteEditPage implements OnInit {
         await this.deleteReplacedMedia();
       } else {
         const position = await this.getPosition();
-        if (!position) return;
+        if (!position || !(await this.confirmAccuracy(position.accuracy))) return;
         const media = await this.prepareMedia();
         uploadedUrl = media.uploadedUrl;
         await this.store.create({ title, content, ...media.fields }, position);
       }
-      await this.showToast(id ? 'Änderungen gespeichert' : 'Erinnerung hier hinterlegt');
+      this.saved = true;
+      // New memory: no toast, the compass shows its light flying into the lantern instead
+      if (id) await this.showToast('Änderungen gespeichert');
       if (id) this.nav.back();
       else await this.nav.navigateBack('/tabs/compass');
     } catch (error) {
@@ -160,6 +176,49 @@ export class NoteEditPage implements OnInit {
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /** Something was entered or changed that would be lost when leaving. */
+  hasUnsavedChanges(): boolean {
+    if (this.saved) return false;
+    const media = this.media();
+    const original = this.originalMedia;
+    const mediaChanged = original ? !(media.kind === 'existing' && media.url === original.url) : media.kind !== 'none';
+    return this.title.dirty || this.content.dirty || mediaChanged;
+  }
+
+  /** Asked by the route guard before leaving: true = leave, false = stay on the page. */
+  async confirmLeave(): Promise<boolean> {
+    if (!this.hasUnsavedChanges()) return true;
+    const alert = await this.alert.create({
+      header: this.isEdit() ? 'Änderungen verwerfen?' : 'Erinnerung verwerfen?',
+      message: 'Was du eingegeben oder aufgenommen hast, geht verloren.',
+      buttons: [
+        { text: 'Weiter bearbeiten', role: 'cancel' },
+        { text: 'Verwerfen', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    return role === 'destructive';
+  }
+
+  /** Imprecise position: explain the risk and let the user decide. */
+  private async confirmAccuracy(accuracy: number): Promise<boolean> {
+    if (accuracy <= GOOD_ACCURACY_M) return true;
+    const alert = await this.alert.create({
+      header: 'Standort ungenau',
+      message:
+        `Dein Standort ist nur auf ± ${Math.round(accuracy)} m genau. Öffnen lässt sich die Erinnerung später ` +
+        `nur im Umkreis von ${UNLOCK_RADIUS_M} m. Draussen und nach ein paar Sekunden wird der Standort meist genauer.`,
+      buttons: [
+        { text: 'Warten', role: 'cancel' },
+        { text: 'Trotzdem hinterlassen', role: 'confirm' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    return role === 'confirm';
   }
 
   /** Uploads a new medium and returns the fields to store with the note. */

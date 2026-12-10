@@ -95,6 +95,23 @@ describe('CompassComponent', () => {
     expect(element().querySelector('.legend')).toBeNull();
   });
 
+  it('counts a just left memory only once its light has arrived', () => {
+    let arrived = 0;
+    fixture.componentInstance.arrived.subscribe(() => arrived++);
+    fixture.componentRef.setInput('notes', [note('a', 5, 0), note('new', 0, 0)]);
+    fixture.componentRef.setInput('arrivingId', 'new');
+    fixture.detectChanges();
+    expect(element().querySelector('.count')?.textContent?.trim()).toBe('1');
+
+    // No animation possible in the test environment: the light lands right away
+    fixture.componentInstance.playArrival({ x: 300, y: 600 });
+    expect(arrived).toBe(1);
+
+    fixture.componentRef.setInput('arrivingId', null);
+    fixture.detectChanges();
+    expect(element().querySelector('.count')?.textContent?.trim()).toBe('2');
+  });
+
   it('emits the id of a tapped note', () => {
     const selected: string[] = [];
     fixture.componentRef.setInput('notes', [note('a', 100, 90)]);

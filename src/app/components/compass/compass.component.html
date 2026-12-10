@@ -1,5 +1,5 @@
 <!-- viewBox starts at the edge of the dial (radius 140 around 150/150), so it uses the full width -->
-<svg viewBox="10 10 280 280" class="compass" role="group" aria-label="Kompass mit deinen Erinnerungen">
+<svg #svg viewBox="10 10 280 280" class="compass" role="group" aria-label="Kompass mit deinen Erinnerungen">
   <defs>
     <radialGradient id="oy-sky" cx="50%" cy="50%" r="50%">
       <stop offset="0" class="sky-inner" />
@@ -93,6 +93,7 @@
   <g
     class="lantern"
     [class.lit]="unlocked > 0"
+    [class.flare]="flare()"
     [attr.role]="unlocked ? 'button' : null"
     [attr.tabindex]="unlocked ? 0 : null"
     [attr.aria-hidden]="unlocked ? null : 'true'"
@@ -149,6 +150,22 @@
       </g>
     }
   </g>
+
+  <!-- A memory that was just left: its light flies in an arc from the + button into the lantern -->
+  @if (arrivalStart(); as start) {
+    <g class="arrival" [attr.transform]="'translate(' + center + ' ' + center + ')'" aria-hidden="true">
+      <g class="arrival-x" [style.--from-x]="start.x">
+        <g
+          class="arrival-y"
+          [style.--from-y]="start.y"
+          (animationend)="$event.target === $event.currentTarget && land()"
+        >
+          <circle class="halo" r="16" fill="url(#oy-orb)" />
+          <circle class="core" r="5.5" />
+        </g>
+      </g>
+    </g>
+  }
 
   <!-- Notes as floating lights: turn with the viewing direction, drawn above the lantern -->
   <g [attr.transform]="dialTransform()">

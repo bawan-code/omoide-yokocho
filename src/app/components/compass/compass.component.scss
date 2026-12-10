@@ -355,6 +355,91 @@
   }
 }
 
+// A new memory: its light flies in an arc into the lantern.
+// x and y are animated separately with different easing, which makes the path a curve.
+.arrival {
+  pointer-events: none;
+
+  .halo {
+    animation: float-glow 0.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .core {
+    fill: var(--dial-paper);
+    stroke: var(--dial-gold);
+    stroke-width: 1;
+  }
+}
+
+.arrival-x {
+  animation: arrival-x 1.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+.arrival-y {
+  animation: arrival-y 1.2s cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+}
+
+@keyframes arrival-x {
+  from {
+    translate: var(--from-x) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes arrival-y {
+  from {
+    translate: 0 var(--from-y);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+
+// The lantern takes the light in: its glow flares up, the number grows for a moment
+.lantern.flare {
+  .lantern-glow {
+    animation: lantern-flare 0.9s ease-out;
+  }
+
+  .count {
+    animation: count-bump 0.6s ease-out;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes lantern-flare {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+}
+
+@keyframes count-bump {
+  0% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @keyframes twinkle {
   0%,
   100% {

@@ -31,6 +31,10 @@ describe('NotesStore', () => {
 
     const created = await store.create({ title: 'Neu', content: null }, { latitude: 1, longitude: 2, accuracy: 5 });
     expect(created.author).toBe('tester');
+    // The compass plays the arrival of the new memory
+    expect(store.arrival()).toBe(created.id);
+    store.clearArrival();
+    expect(store.arrival()).toBeNull();
     expect(created.latitude).toBe(1);
     expect(store.notes()).toHaveLength(2);
 

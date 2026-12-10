@@ -66,3 +66,13 @@ ion-input.ion-valid,
 ion-textarea.ion-valid {
   --highlight-color-valid: var(--ion-color-tertiary);
 }
+
+/* Buttons in normal case instead of capitals: calmer next to the serif headings */
+ion-button,
+ion-segment-button,
+/* Dialog buttons: Ionic sets the capitals with its own class, so a more specific selector is needed */
+ion-alert .alert-button.sc-ion-alert-md,
+ion-alert .alert-button.sc-ion-alert-ios {
+  text-transform: none;
+  letter-spacing: normal;
+}

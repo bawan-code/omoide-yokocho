@@ -38,6 +38,18 @@ export class NotesStore {
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
 
+  private readonly _arrival = signal<string | null>(null);
+  /**
+   * Id of the memory that was just left here. The compass shows its light flying from the + button
+   * into the lantern; until then the memory is not counted in the lantern yet.
+   */
+  readonly arrival = this._arrival.asReadonly();
+
+  /** The arrival animation is over (or was skipped). */
+  clearArrival(): void {
+    this._arrival.set(null);
+  }
+
   /** All notes with distance, direction and lock state, updated with every new position. */
   readonly located = computed<LocatedNote[]>(() => {
     const position = this.location.position();
@@ -108,6 +120,7 @@ export class NotesStore {
       media_type: input.media_type ?? null,
     });
     this._notes.update((notes) => [note, ...notes]);
+    this._arrival.set(note.id);
     return note;
   }
 

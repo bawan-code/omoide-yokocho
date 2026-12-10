@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import {
   IonButton,
   IonContent,
@@ -60,13 +61,17 @@ export class CompassPage {
     return `${heading}° ${compassDirection(heading)}`;
   });
 
-  /** Notes the user is at, closest first. Several of them can be swiped through. */
+  /** Notes the user is at, closest first. Several of them can be swiped through. A just left one appears once its light is in the lantern. */
   protected readonly unlockedNotes = computed(() =>
     this.store
       .located()
-      .filter((item) => item.unlocked)
+      .filter((item) => item.unlocked && item.note.id !== this.store.arrival())
       .sort((a, b) => a.distance! - b.distance!),
   );
+
+  private readonly dial = viewChild<CompassComponent>('dial');
+  private readonly fab = viewChild('fab', { read: ElementRef });
+  private readonly carousel = viewChild<ElementRef<HTMLElement>>('carousel');
   /** Card shown in the carousel (for the dots below it). */
   protected readonly activeSlide = signal(0);
 
@@ -77,6 +82,37 @@ export class CompassPage {
       const last = Math.max(this.unlockedNotes().length - 1, 0);
       if (this.activeSlide() > last) this.activeSlide.set(last);
     });
+  }
+
+  /** Back on the compass after leaving a memory: its light flies from the + button into the lantern. */
+  ionViewDidEnter(): void {
+    if (!this.store.arrival()) return;
+    const dial = this.dial();
+    const fab = this.fab()?.nativeElement as HTMLElement | undefined;
+    if (!dial || !fab) {
+      this.store.clearArrival();
+      return;
+    }
+    const box = fab.getBoundingClientRect();
+    dial.playArrival({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+  }
+
+  /** The light is in the lantern: count the memory, show its card and vibrate softly (if vibration is on). */
+  async onArrived(): Promise<void> {
+    const id = this.store.arrival();
+    this.store.clearArrival();
+    // Its card has just been added to the carousel: show it (after the next render)
+    setTimeout(() => {
+      const carousel = this.carousel()?.nativeElement;
+      const index = this.unlockedNotes().findIndex((item) => item.note.id === id);
+      if (carousel && index >= 0) this.showSlide(carousel, index);
+    }, 50);
+    if (!this.settings.vibration()) return;
+    try {
+      await Haptics.impact({ style: ImpactStyle.Medium });
+    } catch {
+      // No vibration available (e.g. desktop browser)
+    }
   }
 
   /** Swiping: the card closest to the middle is the active one. */
