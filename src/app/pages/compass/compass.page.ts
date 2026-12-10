@@ -90,7 +90,7 @@ export class CompassPage {
     carousel.scrollTo({ left: index * this.slideWidth(carousel), behavior: 'smooth' });
   }
 
-  /** Width of one card in the carousel (narrower than the carousel, so the next card peeks in). */
+  /** Width of one card in the carousel (one card fills the carousel). */
   private slideWidth(carousel: HTMLElement): number {
     return (carousel.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
   }

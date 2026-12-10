@@ -94,17 +94,6 @@ app-compass-dial {
   scroll-snap-align: center;
 }
 
-/* Several cards: each is a bit narrower, so the next one peeks in at the edge */
-.carousel.multi {
-  padding-inline: 24px;
-  scroll-padding-inline: 24px;
-
-  .slide {
-    flex-basis: calc(100% - 48px);
-    padding: 0 5px;
-  }
-}
-
 .pager {
   display: flex;
   justify-content: center;

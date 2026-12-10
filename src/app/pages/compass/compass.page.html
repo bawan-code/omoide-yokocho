@@ -33,11 +33,10 @@
     <!-- Card area: centred between the header and the compass -->
     <div class="cards">
       @if (unlockedNotes().length > 0) {
-      <!-- At one or more notes: one lit card each; several can be swiped (the next one peeks in) -->
+      <!-- At one or more notes: one lit card each; several can be swiped left/right -->
       <div
         #carousel
         class="carousel"
-        [class.multi]="unlockedNotes().length > 1"
         [attr.aria-roledescription]="unlockedNotes().length > 1 ? 'Karussell' : null"
         (scroll)="onCarouselScroll(carousel)"
       >
