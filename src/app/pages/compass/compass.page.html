@@ -17,53 +17,61 @@
     <ion-button routerLink="/tabs/settings" fill="outline">Zu den Einstellungen</ion-button>
   </div>
   } @else if (location.position(); as position) {
-  <div class="info">
-    <span>
-      <ion-icon name="navigate" aria-hidden="true"></ion-icon>
-      {{ position.latitude | number: '1.4-4' }}° N, {{ position.longitude | number: '1.4-4' }}° E
-      <span class="accuracy">± {{ position.accuracy | number: '1.0-0' }} m</span>
-    </span>
-    <span>Blick: {{ headingLabel() }}</span>
-  </div>
-
-  <app-compass-dial
-    [notes]="store.located()"
-    [heading]="headingService.heading()"
-    (noteSelected)="openNote($event)"
-  ></app-compass-dial>
-
-  @if (!headingService.available()) {
-  <div class="message small">
-    <p>Kein Kompass-Sensor aktiv: Norden ist oben.</p>
-    @if (headingService.needsPermission()) {
-    <ion-button size="small" fill="outline" (click)="headingService.requestPermission()">
-      Kompass aktivieren
-    </ion-button>
-    }
-  </div>
-  } @if (store.nearest(); as nearest) {
-  <div class="nearest" [class.unlocked]="nearest.unlocked">
-    <ion-icon [name]="nearest.unlocked ? 'lock-open' : 'lock-closed'" aria-hidden="true"></ion-icon>
-    <div class="nearest-text">
-      @if (nearest.unlocked) {
-      <strong>Du bist bei «{{ nearest.note.title }}»</strong>
-      } @else {
-      <strong>Nächste Erinnerung: «{{ nearest.note.title }}»</strong>
-      <span>noch {{ formatDistance(nearest.distance! - unlockRadius) }} bis zum Entsperren</span>
-      @if (proximity.vibration(); as vibration) {
-      <div class="vibration" [attr.aria-label]="'Vibration ' + (vibration.intensity * 100 | number: '1.0-0') + ' %'">
-        <ion-icon name="pulse" aria-hidden="true"></ion-icon>
-        <div class="bar"><div [style.width.%]="vibration.intensity * 100"></div></div>
-      </div>
-      } }
+  <div class="layout">
+    <div class="info">
+      <span>
+        <ion-icon name="navigate" aria-hidden="true"></ion-icon>
+        {{ position.latitude | number: '1.4-4' }}° N, {{ position.longitude | number: '1.4-4' }}° E
+        <span class="accuracy">± {{ position.accuracy | number: '1.0-0' }} m</span>
+      </span>
+      <span>Blick: {{ headingLabel() }}</span>
     </div>
-    <ion-button size="small" [fill]="nearest.unlocked ? 'solid' : 'outline'" (click)="openNote(nearest.note.id)">
-      {{ nearest.unlocked ? 'Öffnen' : 'Details' }}
-    </ion-button>
+
+    @if (store.nearest(); as nearest) {
+    <div class="nearest" [class.unlocked]="nearest.unlocked">
+      <ion-icon [name]="nearest.unlocked ? 'lock-open' : 'lock-closed'" aria-hidden="true"></ion-icon>
+      <div class="nearest-text">
+        @if (nearest.unlocked) {
+        <strong>Du bist bei «{{ nearest.note.title }}»</strong>
+        } @else {
+        <strong>Nächste Erinnerung: «{{ nearest.note.title }}»</strong>
+        <span>noch {{ formatDistance(nearest.distance! - unlockRadius) }} bis zum Entsperren</span>
+        @if (proximity.vibration(); as vibration) {
+        <div class="vibration" [attr.aria-label]="'Vibration ' + (vibration.intensity * 100 | number: '1.0-0') + ' %'">
+          <ion-icon name="pulse" aria-hidden="true"></ion-icon>
+          <div class="bar"><div [style.width.%]="vibration.intensity * 100"></div></div>
+        </div>
+        } }
+      </div>
+      <ion-button size="small" [fill]="nearest.unlocked ? 'solid' : 'outline'" (click)="openNote(nearest.note.id)">
+        {{ nearest.unlocked ? 'Öffnen' : 'Details' }}
+      </ion-button>
+    </div>
+    } @else if (store.notes().length === 0 && !store.loading()) {
+    <p class="message small">Noch keine Erinnerungen. Tippe auf +, um hier eine zu hinterlassen.</p>
+    }
+
+    <!-- The dial is centred in the remaining space -->
+    <div class="dial">
+      <app-compass-dial
+        [notes]="store.located()"
+        [heading]="headingService.heading()"
+        (noteSelected)="openNote($event)"
+      ></app-compass-dial>
+
+      @if (!headingService.available()) {
+      <div class="message small">
+        <p>Kein Kompass-Sensor aktiv: Norden ist oben.</p>
+        @if (headingService.needsPermission()) {
+        <ion-button size="small" fill="outline" (click)="headingService.requestPermission()">
+          Kompass aktivieren
+        </ion-button>
+        }
+      </div>
+      }
+    </div>
   </div>
-  } @else if (store.notes().length === 0 && !store.loading()) {
-  <p class="message small">Noch keine Erinnerungen. Tippe auf +, um hier eine zu hinterlassen.</p>
-  } } @else if (location.error(); as error) {
+  } @else if (location.error(); as error) {
   <div class="message">
     <ion-text color="danger"><p>{{ error }}</p></ion-text>
     <p>Ohne Standort kann der Kompass deine Erinnerungen nicht anzeigen.</p>

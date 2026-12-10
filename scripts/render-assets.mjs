@@ -23,8 +23,11 @@ const C = {
   ink: '#1E1B2E',
 };
 
-/** Red paper lantern with a compass needle, drawn in a 1024 × 1024 box. */
-function lantern() {
+/**
+ * Red paper lantern with a compass needle, drawn in a 1024 × 1024 box.
+ * The lantern itself spans y 150–900 (centre y 525) and x 276–748.
+ */
+function lantern({ glow = true } = {}) {
   const ribs = [-150, -90, -30, 30, 90, 150]
     .map((dy) => {
       const half = Math.sqrt(1 - (dy / 250) ** 2) * 228;
@@ -42,7 +45,7 @@ function lantern() {
         <stop offset="1" stop-color="${C.red}"/>
       </radialGradient>
     </defs>
-    <circle cx="512" cy="520" r="420" fill="url(#glow)"/>
+    ${glow ? '<circle cx="512" cy="520" r="420" fill="url(#glow)"/>' : ''}
     <line x1="512" y1="150" x2="512" y2="262" stroke="${C.ink}" stroke-width="12"/>
     <rect x="402" y="250" width="220" height="44" rx="14" fill="${C.ink}"/>
     <ellipse cx="512" cy="520" rx="236" ry="252" fill="url(#paperLight)"/>
@@ -65,17 +68,26 @@ const iconBackground = (size) => `
     <rect width="1024" height="1024" fill="url(#night)"/>
   </svg>`;
 
-/** Full icon (legacy Android, PWA, favicon). */
+/**
+ * Full icon (legacy Android, PWA). The PWA icons are "maskable": the lantern
+ * stays inside the safe zone (circle with 80 % diameter).
+ */
 const iconOnly = (size) => `
   <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024">
     ${iconBackground(1024).replace(/<\/?svg[^>]*>/g, '')}
-    <g transform="translate(512 512) scale(0.86) translate(-512 -520)">${lantern()}</g>
+    <g transform="translate(512 512) scale(1.05) translate(-512 -525)">${lantern()}</g>
   </svg>`;
 
-/** Android adaptive icon foreground: only the inner ~60 % is always visible. */
+/** Android adaptive icon foreground: only the inner circle (~61 % diameter) is always visible. */
 const iconForeground = (size) => `
   <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024">
-    <g transform="translate(512 512) scale(0.58) translate(-512 -520)">${lantern()}</g>
+    <g transform="translate(512 512) scale(0.8) translate(-512 -525)">${lantern()}</g>
+  </svg>`;
+
+/** Browser favicon: only the lantern, filling the whole square, transparent background. */
+const favicon = (size) => `
+  <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024">
+    <g transform="translate(512 512) scale(1.34) translate(-512 -525)">${lantern({ glow: false })}</g>
   </svg>`;
 
 /** Splash screen 2732 × 2732: lantern, name and Japanese name, light or dark. */
@@ -95,7 +107,7 @@ const outputs = [
   { file: 'resources/icon-background.png', size: 1024, svg: iconBackground(1024) },
   { file: 'resources/splash.png', size: 2732, svg: splash(false) },
   { file: 'resources/splash-dark.png', size: 2732, svg: splash(true) },
-  { file: 'src/assets/icon/favicon.png', size: 64, svg: iconOnly(64) },
+  { file: 'src/assets/icon/favicon.png', size: 64, svg: favicon(64), transparent: true },
   // PWA icons (public/manifest.webmanifest)
   ...[72, 96, 128, 144, 152, 192, 384, 512].map((size) => ({
     file: `public/icons/icon-${size}x${size}.png`,
@@ -112,8 +124,11 @@ try {
   for (const { file, size, svg, transparent } of outputs) {
     await page.setViewportSize({ width: size, height: size });
     const html = join(tmpdir(), 'omoide-asset.html');
-    writeFileSync(html, `<!doctype html><link rel="stylesheet" href="${fontCss}">
-      <style>html,body{margin:0;background:transparent}svg{display:block}</style>${svg}`);
+    writeFileSync(
+      html,
+      `<!doctype html><link rel="stylesheet" href="${fontCss}">
+      <style>html,body{margin:0;background:transparent}svg{display:block}</style>${svg}`,
+    );
     await page.goto(pathToFileURL(html).href);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: file, omitBackground: !!transparent });
