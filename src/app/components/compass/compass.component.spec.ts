@@ -57,8 +57,8 @@ describe('CompassComponent', () => {
     fixture.detectChanges();
 
     // 500 m (= compass range) to the north → top edge of the dial (x = 150, y = 150 - 128)
-    const transform = element().querySelector('g.note')?.getAttribute('transform');
-    expect(transform).toBe('translate(150 22)');
+    const dot = element().querySelector('g.note') as SVGGElement;
+    expect(dot.style.transform).toBe('translate(150px, 22px)');
   });
 
   it('turns the dial against the viewing direction', () => {

@@ -201,10 +201,12 @@
   fill: var(--dial-gold);
 }
 
-// Notes: floating lights (hitodama) with a soft halo
+// Notes: floating lights (hitodama) with a soft halo.
+// They glide to their new place when a new position arrives (about every second) instead of jumping.
 .note {
   cursor: pointer;
   outline: none;
+  transition: transform 0.9s ease-out;
 
   .hit {
     fill: transparent;
@@ -326,5 +328,9 @@
   .note.consumed,
   .note.released {
     animation: none;
+  }
+
+  .note {
+    transition: none;
   }
 }

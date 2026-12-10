@@ -111,7 +111,7 @@
       <g
         class="note"
         [class.out-of-range]="dot.outOfRange"
-        [attr.transform]="'translate(' + dot.x + ' ' + dot.y + ')'"
+        [style.transform]="'translate(' + dot.x + 'px, ' + dot.y + 'px)'"
         [style.--to-center-x]="dot.toCenterX"
         [style.--to-center-y]="dot.toCenterY"
         [animate.enter]="dot.released ? 'released' : ''"
