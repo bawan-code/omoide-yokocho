@@ -32,6 +32,26 @@
  * https://ionicframework.com/docs/theming/dark-mode
  */
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* Manual dark mode: switched with the class .ion-palette-dark on <html> (see ThemeService) */
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+/**
+ * Fonts (docs/theme.md)
+ * Shippori Mincho (serif, with Japanese characters) for headings, system sans-serif for text.
+ * Bundled with the app so it also works offline.
+ */
+@import '@fontsource/shippori-mincho/600.css';
+
+:root {
+  --oy-heading-font: 'Shippori Mincho', 'Georgia', serif;
+}
+
+ion-title,
+ion-card-title,
+ion-list-header ion-label,
+h1,
+h2,
+h3 {
+  font-family: var(--oy-heading-font);
+  font-weight: 600;
+}

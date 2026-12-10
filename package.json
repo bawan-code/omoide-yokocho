@@ -22,7 +22,8 @@
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test",
     "ionic:serve:before": "npm run env",
-    "ionic:build:before": "npm run env"
+    "ionic:build:before": "npm run env",
+    "assets": "node scripts/render-assets.mjs && capacitor-assets generate --android --assetPath resources"
   },
   "private": true,
   "dependencies": {
@@ -32,6 +33,7 @@
     "@angular/forms": "22.3.0",
     "@angular/platform-browser": "22.3.0",
     "@angular/router": "22.3.0",
+    "@angular/service-worker": "22.3.0",
     "@capacitor/android": "^9.1.0",
     "@capacitor/app": "9.0.2",
     "@capacitor/camera": "^9.0.0",
@@ -41,7 +43,9 @@
     "@capacitor/keyboard": "9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
     "@capacitor/preferences": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "9.0.2",
+    "@fontsource/shippori-mincho": "^5.3.1",
     "@ionic/angular": "^9.0.0",
     "@supabase/supabase-js": "^2.120.0",
     "ionicons": "^8.1.0",
@@ -53,6 +57,7 @@
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "22.3.0",
     "@angular/language-service": "22.3.0",
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "9.1.0",
     "@ionic/angular-toolkit": "^13.0.0",
     "@ionic/eslint-config": "^0.5.0",

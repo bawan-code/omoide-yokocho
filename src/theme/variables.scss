@@ -1,2 +1,171 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// Theme "Laternen-Gasse" – see docs/theme.md
+// Red paper lanterns, amber light and night indigo, inspired by Omoide Yokocho in Tokyo.
+// Colour sets (shade = 12 % darker, tint = 10 % lighter) as produced by the Ionic Color Generator.
+// https://ionicframework.com/docs/theming/colors
+
+:root {
+  /* Laternen-Gasse colours (docs/theme.md) */
+  --ion-color-primary: #C8402E;
+  --ion-color-primary-rgb: 200, 64, 46;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #b03828;
+  --ion-color-primary-tint: #ce5343;
+  --ion-color-secondary: #E8A33D;
+  --ion-color-secondary-rgb: 232, 163, 61;
+  --ion-color-secondary-contrast: #000000;
+  --ion-color-secondary-contrast-rgb: 0, 0, 0;
+  --ion-color-secondary-shade: #cc8f36;
+  --ion-color-secondary-tint: #eaac50;
+  --ion-color-tertiary: #2E3A59;
+  --ion-color-tertiary-rgb: 46, 58, 89;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #28334e;
+  --ion-color-tertiary-tint: #434e6a;
+
+  /* Background, text and surfaces */
+  --ion-background-color: #F7F1E6;
+  --ion-background-color-rgb: 247, 241, 230;
+  --ion-text-color: #1E1B2E;
+  --ion-text-color-rgb: 30, 27, 46;
+  --ion-item-background: #FFFBF4;
+  --ion-card-background: #FFFBF4;
+  --ion-tab-bar-background: #FFFBF4;
+  --ion-toolbar-background: #2E3A59;
+  --ion-toolbar-color: #F7F1E6;
+  --ion-toolbar-border-color: #2E3A59;
+  --ion-tab-bar-color: #6B6880;
+  --ion-tab-bar-color-selected: #C8402E;
+
+  /* Compass (components/compass) */
+  --oy-compass-ring: #E8A33D;
+  --oy-note-near: #C8402E;
+  --oy-note-far: #2E3A59;
+
+  /* Steps between background and text, used by Ionic for borders and muted text */
+  --ion-background-color-step-50: #ece6dd;
+  --ion-text-color-step-50: #292637;
+  --ion-background-color-step-100: #e1dcd4;
+  --ion-text-color-step-100: #343040;
+  --ion-background-color-step-150: #d6d1ca;
+  --ion-text-color-step-150: #3f3b4a;
+  --ion-background-color-step-200: #ccc6c1;
+  --ion-text-color-step-200: #494653;
+  --ion-background-color-step-250: #c1bcb8;
+  --ion-text-color-step-250: #54505c;
+  --ion-background-color-step-300: #b6b1af;
+  --ion-text-color-step-300: #5f5b65;
+  --ion-background-color-step-350: #aba6a6;
+  --ion-text-color-step-350: #6a666e;
+  --ion-background-color-step-400: #a09b9c;
+  --ion-text-color-step-400: #757178;
+  --ion-background-color-step-450: #959193;
+  --ion-text-color-step-450: #807b81;
+  --ion-background-color-step-500: #8a868a;
+  --ion-text-color-step-500: #8a868a;
+  --ion-background-color-step-550: #807b81;
+  --ion-text-color-step-550: #959193;
+  --ion-background-color-step-600: #757178;
+  --ion-text-color-step-600: #a09b9c;
+  --ion-background-color-step-650: #6a666e;
+  --ion-text-color-step-650: #aba6a6;
+  --ion-background-color-step-700: #5f5b65;
+  --ion-text-color-step-700: #b6b1af;
+  --ion-background-color-step-750: #54505c;
+  --ion-text-color-step-750: #c1bcb8;
+  --ion-background-color-step-800: #494653;
+  --ion-text-color-step-800: #ccc6c1;
+  --ion-background-color-step-850: #3f3b4a;
+  --ion-text-color-step-850: #d6d1ca;
+  --ion-background-color-step-900: #343040;
+  --ion-text-color-step-900: #e1dcd4;
+  --ion-background-color-step-950: #292637;
+  --ion-text-color-step-950: #ece6dd;
+}
+
+// Manual dark mode: ThemeService sets the class on <html> (Einstellungen → Dark Mode).
+// Same selectors as Ionic's dark.class.css, so these colours win (this file is loaded later).
+.ion-palette-dark,
+.ion-palette-dark.md,
+.ion-palette-dark.ios {
+  /* Laternen-Gasse colours (docs/theme.md) */
+  --ion-color-primary: #E0584A;
+  --ion-color-primary-rgb: 224, 88, 74;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #c54d41;
+  --ion-color-primary-tint: #e3695c;
+  --ion-color-secondary: #F0B55A;
+  --ion-color-secondary-rgb: 240, 181, 90;
+  --ion-color-secondary-contrast: #000000;
+  --ion-color-secondary-contrast-rgb: 0, 0, 0;
+  --ion-color-secondary-shade: #d39f4f;
+  --ion-color-secondary-tint: #f2bc6a;
+  --ion-color-tertiary: #8C9BC7;
+  --ion-color-tertiary-rgb: 140, 155, 199;
+  --ion-color-tertiary-contrast: #000000;
+  --ion-color-tertiary-contrast-rgb: 0, 0, 0;
+  --ion-color-tertiary-shade: #7b88af;
+  --ion-color-tertiary-tint: #98a5cd;
+
+  /* Background, text and surfaces */
+  --ion-background-color: #15131F;
+  --ion-background-color-rgb: 21, 19, 31;
+  --ion-text-color: #EDE6DA;
+  --ion-text-color-rgb: 237, 230, 218;
+  --ion-item-background: #211E2E;
+  --ion-card-background: #211E2E;
+  --ion-tab-bar-background: #211E2E;
+  --ion-toolbar-background: #1C1A2A;
+  --ion-toolbar-color: #EDE6DA;
+  --ion-toolbar-border-color: #2C2940;
+  --ion-tab-bar-color: #9A94A8;
+  --ion-tab-bar-color-selected: #E0584A;
+
+  /* Compass (components/compass) */
+  --oy-compass-ring: #F0B55A;
+  --oy-note-near: #E0584A;
+  --oy-note-far: #8C9BC7;
+
+  /* Steps between background and text, used by Ionic for borders and muted text */
+  --ion-background-color-step-50: #201e28;
+  --ion-text-color-step-50: #e2dbd1;
+  --ion-background-color-step-100: #2b2832;
+  --ion-text-color-step-100: #d7d1c7;
+  --ion-background-color-step-150: #35333b;
+  --ion-text-color-step-150: #cdc6be;
+  --ion-background-color-step-200: #403d44;
+  --ion-text-color-step-200: #c2bcb5;
+  --ion-background-color-step-250: #4b484e;
+  --ion-text-color-step-250: #b7b1ab;
+  --ion-background-color-step-300: #565257;
+  --ion-text-color-step-300: #aca7a2;
+  --ion-background-color-step-350: #615d60;
+  --ion-text-color-step-350: #a19c99;
+  --ion-background-color-step-400: #6b676a;
+  --ion-text-color-step-400: #97928f;
+  --ion-background-color-step-450: #767273;
+  --ion-text-color-step-450: #8c8786;
+  --ion-background-color-step-500: #817c7c;
+  --ion-text-color-step-500: #817c7c;
+  --ion-background-color-step-550: #8c8786;
+  --ion-text-color-step-550: #767273;
+  --ion-background-color-step-600: #97928f;
+  --ion-text-color-step-600: #6b676a;
+  --ion-background-color-step-650: #a19c99;
+  --ion-text-color-step-650: #615d60;
+  --ion-background-color-step-700: #aca7a2;
+  --ion-text-color-step-700: #565257;
+  --ion-background-color-step-750: #b7b1ab;
+  --ion-text-color-step-750: #4b484e;
+  --ion-background-color-step-800: #c2bcb5;
+  --ion-text-color-step-800: #403d44;
+  --ion-background-color-step-850: #cdc6be;
+  --ion-text-color-step-850: #35333b;
+  --ion-background-color-step-900: #d7d1c7;
+  --ion-text-color-step-900: #2b2832;
+  --ion-background-color-step-950: #e2dbd1;
+  --ion-text-color-step-950: #201e28;
+}
+

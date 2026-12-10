@@ -48,6 +48,10 @@ export class SettingsPage {
     await this.showToast(username ? `Angemeldet als «${username}»` : 'Benutzername entfernt');
   }
 
+  async setDarkMode(enabled: boolean): Promise<void> {
+    await this.settings.setDarkMode(enabled);
+  }
+
   async setVibration(enabled: boolean): Promise<void> {
     await this.settings.setVibration(enabled);
   }

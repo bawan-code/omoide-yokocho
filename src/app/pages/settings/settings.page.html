@@ -32,6 +32,20 @@
 
   <ion-list inset>
     <ion-list-header>
+      <ion-label>Darstellung</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-toggle [checked]="settings.darkMode()" (ionChange)="setDarkMode($event.detail.checked)">
+        <ion-label>
+          Dark Mode
+          <p>Nachtfarben der Laternen-Gasse</p>
+        </ion-label>
+      </ion-toggle>
+    </ion-item>
+  </ion-list>
+
+  <ion-list inset>
+    <ion-list-header>
       <ion-label>Unterwegs</ion-label>
     </ion-list-header>
     <ion-item>

@@ -73,7 +73,8 @@ ionic build --prod
 
 Das Ergebnis liegt in `www/` und kann auf einem beliebigen Webserver mit HTTPS bereitgestellt werden (HTTPS ist für Standort, Kamera und Sensoren nötig).
 
-> ✏️ **TODO:** Ergänzen, sobald die PWA-Unterstützung (Service Worker, Manifest) eingerichtet ist.
+- **Installierbar:** `public/manifest.webmanifest` (Name, Farben, Icons) und ein Service Worker (`ngsw-config.json`), der die App für den Offline-Start zwischenspeichert. Der Service Worker läuft nur im Produktions-Build und nicht in der Android-App.
+- **Lokal testen:** `npx http-server www -p 8080` und `http://localhost:8080` öffnen (localhost gilt als sicher, HTTPS ist dort nicht nötig). In Chrome erscheint dann in der Adressleiste das Symbol zum Installieren.
 
 ### Android
 
@@ -86,11 +87,28 @@ ionic cap open android
 In Android Studio:
 
 - **Testen:** Emulator oder Gerät auswählen und auf **Run** klicken.
-- **APK erstellen:** **Build → Generate Signed Bundle / APK → APK**, Keystore auswählen und Build-Variante `release` wählen. Die APK liegt danach unter `android/app/release/`.
+- **APK erstellen:** **Build → Generate Signed Bundle / APK → APK**, beim ersten Mal **Create new…** für einen neuen Keystore, danach Build-Variante `release` wählen. Die APK liegt danach unter `android/app/release/app-release.apk`.
 
 Eine APK lässt sich per Drag & Drop auf den Emulator installieren.
 
-> ✏️ **TODO:** Signierte APK erstellen und Ablauf prüfen (Schritt 4). Ein Debug-Build (`android/gradlew assembleDebug`) funktioniert bereits.
+> ⚠️ Der Keystore (`*.jks`) und seine Passwörter gehören **nicht** ins Repository (sind in `.gitignore`). Ohne denselben Keystore lässt sich die App später nicht aktualisieren, also gut aufbewahren.
+
+Ohne Android Studio (Debug-APK zum Testen):
+
+```bash
+cd android
+./gradlew assembleDebug   # → android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### App-Icon und Splashscreen
+
+Die Entwürfe (rote Laterne mit Kompassnadel, siehe `docs/theme.md`) sind als SVG in [`scripts/render-assets.mjs`](scripts/render-assets.mjs) beschrieben.
+
+```bash
+npm run assets
+```
+
+erzeugt daraus `resources/` (Icon 1024 px, Splashscreen 2732 px, hell und dunkel), die PWA-Icons in `public/icons/` und das Favicon, und danach mit `@capacitor/assets` alle Android-Grössen. Für ein eigenes Icon die PNGs in `resources/` ersetzen und nur `npx capacitor-assets generate --android` ausführen.
 
 ## npm-Skripte
 
@@ -99,6 +117,7 @@ Eine APK lässt sich per Drag & Drop auf den Emulator installieren.
 | `npm start` | Entwicklungsserver (`ng serve`) |
 | `npm run build` | Produktions-Build nach `www/` |
 | `npm run env` | Erzeugt `supabase.config.ts` aus `.env` |
+| `npm run assets` | Erzeugt App-Icon, Splashscreen und PWA-Icons |
 | `npm run lint` | ESLint, Typprüfung und Prettier |
 | `npm test` | Unit-Tests (Vitest) und End-to-End-Tests (Playwright) |
 
@@ -121,7 +140,7 @@ omoide-yokocho/
 │   │   ├── pages/
 │   │   │   ├── compass/         # Startseite (Tab)
 │   │   │   ├── notes/           # Meine Notizen (Tab): Liste, Bearbeiten, Löschen
-│   │   │   ├── settings/        # Einstellungen (Tab): Benutzername, Vibration, Benachrichtigungen
+│   │   │   ├── settings/        # Einstellungen (Tab): Benutzername, Dark Mode, Vibration, Benachrichtigungen
 │   │   │   ├── note-edit/       # Notiz erstellen (/note/new) und bearbeiten (/note/:id/edit)
 │   │   │   └── note-detail/     # Notiz anzeigen (/note/:id)
 │   │   ├── services/
@@ -132,6 +151,7 @@ omoide-yokocho/
 │   │   │   ├── media.service.ts       # Fotos (Capacitor Camera)
 │   │   │   ├── proximity.service.ts   # Vibration (Capacitor Haptics) und Benachrichtigung bei Annäherung
 │   │   │   ├── notification.service.ts # Lokale Benachrichtigungen (Capacitor Local Notifications)
+│   │   │   ├── theme.service.ts       # Manueller Dark Mode
 │   │   │   ├── location.service.ts    # Standort (Capacitor Geolocation), pausiert im Hintergrund
 │   │   │   └── heading.service.ts     # Blickrichtung (Magnetometer + Beschleunigungssensor)
 │   │   ├── tabs/                # Tab-Leiste und Routen der Tabs
@@ -139,7 +159,9 @@ omoide-yokocho/
 │   │   └── app.routes.ts        # Routen der Unterseiten
 │   ├── environments/            # Konfiguration (inkl. generierter supabase.config.ts)
 │   ├── testing/                 # Test-Hilfen (Fake-NotesService)
-│   └── theme/                   # Farben und Dark Mode
+│   └── theme/                   # Farben hell/dunkel (Theme «Laternen-Gasse»)
+├── public/                      # PWA: manifest.webmanifest und Icons
+├── resources/                   # Quellbilder für App-Icon und Splashscreen
 ├── capacitor.config.ts
 └── .env.example                 # Vorlage für die Zugangsdaten
 ```

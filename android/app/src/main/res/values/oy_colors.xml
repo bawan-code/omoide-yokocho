@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme colours "Laternen-Gasse" (docs/theme.md) -->
+<resources>
+    <color name="oy_toolbar">#2E3A59</color>
+    <color name="oy_night">#15131F</color>
+    <color name="oy_surface">#FFFBF4</color>
+</resources>

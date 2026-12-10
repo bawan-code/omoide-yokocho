@@ -79,3 +79,8 @@ Thumbs.db
 .env
 # Generated from .env by scripts/set-env.mjs
 /src/environments/supabase.config.ts
+
+# Android signing key (never commit, see docs: Sensitive Informationen)
+*.jks
+*.keystore
+keystore.properties

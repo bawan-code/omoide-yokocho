@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Visible only where the WebView leaves room for the system bars (older Android WebView < 140):
+  toolbar colour behind the status bar, tab bar colour behind the navigation bar.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/oy_surface" />
+    <item android:gravity="top" android:height="96dp">
+        <color android:color="@color/oy_toolbar" />
+    </item>
+</layer-list>
