@@ -2,7 +2,7 @@
 
 *思い出横丁 – „Gasse der Erinnerungen“*
 
-Eine Mobile Hybrid-App, mit der man persönliche Erinnerungen (Text, Foto, Video oder Sprachnachricht) an dem Ort hinterlegt, an dem sie entstanden sind. Ein Kompass zeigt Richtung und Distanz zu den eigenen Notizen. Öffnen lässt sich eine Notiz erst, wenn man wieder vor Ort ist (innerhalb von 25 m).
+Eine Mobile Hybrid-App, mit der man persönliche Erinnerungen (Text, Foto, Video oder Sprachnachricht) an dem Ort hinterlegt, an dem sie entstanden sind. Ein Kompass mit einer Papierlaterne in der Mitte zeigt Richtung und Distanz zu den eigenen Erinnerungen. Öffnen lässt sich eine Erinnerung erst, wenn man wieder vor Ort ist (innerhalb von 25 m).
 
 Projektarbeit Modul 335 – Bawan Mahmud
 
@@ -63,7 +63,7 @@ ionic serve
 
 Die App läuft danach unter <http://localhost:8100>. Alternativ `npm start` (Port 4200).
 
-Kompass und Vibration brauchen echte Sensoren. Im Browser auf dem Desktop zeigt die App deshalb einen festen Norden an. Standort und Ausrichtung lassen sich in den Chrome DevTools unter **More tools → Sensors** simulieren (Location bzw. Orientation). Eine Notiz lässt sich nur innerhalb von 25 m öffnen: zum Testen eine Notiz erstellen und danach den simulierten Standort verschieben.
+Kompass und Vibration brauchen echte Sensoren. Im Browser auf dem Desktop zeigt die App deshalb einen festen Norden an. Standort und Ausrichtung lassen sich in den Chrome DevTools unter **More tools → Sensors** simulieren (Location bzw. Orientation). Eine Erinnerung lässt sich nur innerhalb von 25 m öffnen: zum Testen eine Erinnerung erstellen und danach den simulierten Standort verschieben.
 
 ### PWA
 
@@ -91,7 +91,7 @@ In Android Studio:
 
 Eine APK lässt sich per Drag & Drop auf den Emulator installieren.
 
-> ⚠️ Der Keystore (`*.jks`) und seine Passwörter gehören **nicht** ins Repository (sind in `.gitignore`). Ohne denselben Keystore lässt sich die App später nicht aktualisieren, also gut aufbewahren.
+> ⚠️ Der Keystore und seine Passwörter gehören **nicht** ins Repository. Den Keystore ausserhalb des Projektordners speichern (`*.jks`, `*.keystore` und `android/app/release/` sind zusätzlich in `.gitignore`). Ohne denselben Keystore lässt sich die App später nicht aktualisieren, also gut aufbewahren.
 
 Ohne Android Studio (Debug-APK zum Testen):
 
@@ -128,25 +128,26 @@ omoide-yokocho/
 ├── android/                     # Android-Projekt (Capacitor)
 ├── e2e/                         # End-to-End-Tests (Playwright)
 ├── scripts/
-│   └── set-env.mjs              # .env → supabase.config.ts
+│   ├── set-env.mjs              # .env → supabase.config.ts
+│   └── render-assets.mjs        # App-Icon, Splashscreen und PWA-Icons (npm run assets)
 ├── supabase/
 │   └── schema.sql               # Tabelle, Bucket, RLS-Policies
 ├── src/
 │   ├── app/
 │   │   ├── components/
-│   │   │   ├── compass/         # Kompass (SVG) mit den Notizen als Punkte
+│   │   │   ├── compass/         # Kompass (SVG): Laterne in der Mitte, Erinnerungen als Lichter
 │   │   │   └── media-capture/   # Foto (Kamera/Galerie), Video und Sprachnachricht aufnehmen
 │   │   ├── models/              # Datenmodelle (Note)
 │   │   ├── pages/
 │   │   │   ├── compass/         # Startseite (Tab)
 │   │   │   ├── notes/           # Meine Erinnerungen (Tab): Liste, Bearbeiten, Löschen
-│   │   │   ├── settings/        # Einstellungen (Tab): Benutzername, Dark Mode, Kompass-Details, Vibration, Benachrichtigungen
-│   │   │   ├── note-edit/       # Notiz erstellen (/note/new) und bearbeiten (/note/:id/edit)
-│   │   │   └── note-detail/     # Notiz anzeigen (/note/:id)
+│   │   │   ├── settings/        # Einstellungen (Tab): Profil, Hell/Dunkel, Kompass-Details, Vibration, Benachrichtigungen
+│   │   │   ├── note-edit/       # Erinnerung erstellen (/note/new) und bearbeiten (/note/:id/edit), Rückfrage beim Verlassen
+│   │   │   └── note-detail/     # Erinnerung anzeigen (/note/:id)
 │   │   ├── services/
 │   │   │   ├── supabase.service.ts    # Supabase-Client
 │   │   │   ├── notes.service.ts       # CRUD und Medien-Upload (Supabase)
-│   │   │   ├── notes-store.service.ts # Notizen des aktuellen Benutzers, von allen Seiten geteilt
+│   │   │   ├── notes-store.service.ts # Erinnerungen des aktuellen Benutzers, von allen Seiten geteilt
 │   │   │   ├── settings.service.ts    # Einstellungen (Capacitor Preferences)
 │   │   │   ├── media.service.ts       # Fotos (Capacitor Camera)
 │   │   │   ├── proximity.service.ts   # Vibration (Capacitor Haptics) und Benachrichtigung bei Annäherung
@@ -155,7 +156,7 @@ omoide-yokocho/
 │   │   │   ├── location.service.ts    # Standort (Capacitor Geolocation), pausiert im Hintergrund
 │   │   │   └── heading.service.ts     # Blickrichtung (Magnetometer + Beschleunigungssensor)
 │   │   ├── tabs/                # Tab-Leiste und Routen der Tabs
-│   │   ├── utils/               # Hilfsfunktionen: geo.ts (Distanz, Richtung), media.ts, proximity.ts (Vibrationsmuster)
+│   │   ├── utils/               # Hilfsfunktionen: geo.ts (Distanz, Richtung), validation.ts (Eingabeprüfung), date.ts (relatives Datum), media.ts, proximity.ts (Vibrationsmuster)
 │   │   └── app.routes.ts        # Routen der Unterseiten
 │   ├── environments/            # Konfiguration (inkl. generierter supabase.config.ts)
 │   ├── testing/                 # Test-Hilfen (Fake-NotesService)
@@ -168,7 +169,7 @@ omoide-yokocho/
 
 ## Datenbank
 
-Tabelle `notes`:
+Tabelle `notes` (eine Zeile pro Erinnerung):
 
 | Feld | Typ | Beschreibung |
 |---|---|---|
@@ -177,12 +178,12 @@ Tabelle `notes`:
 | `author` | `text` | Benutzername (simulierter Login) |
 | `title` | `text` | Titel, auch gesperrt sichtbar |
 | `content` | `text` | Inhalt, nur vor Ort sichtbar |
-| `latitude`, `longitude` | `float8` | Standort der Notiz |
+| `latitude`, `longitude` | `float8` | Standort der Erinnerung |
 | `media_url` | `text` | Öffentliche URL der Datei im Bucket `note-media` |
 | `media_type` | `text` | `image`, `video` oder `audio` |
 
 ## Hinweise
 
-- **Kein echter Login:** Der Benutzername in den Einstellungen bestimmt, welche Notizen geladen werden. Die RLS-Policies können die Daten deshalb nicht pro Benutzer trennen.
+- **Kein echter Login:** Der Benutzername in den Einstellungen bestimmt, welche Erinnerungen geladen werden. Die RLS-Policies können die Daten deshalb nicht pro Benutzer trennen.
 - **Benachrichtigungen** funktionieren nur, solange die App geöffnet ist oder im Vordergrund läuft.
 - **GPS-Genauigkeit:** GPS ist oft 5 bis 20 m ungenau, deshalb liegt der Entsperr-Radius bei 25 m.
