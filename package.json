@@ -1,8 +1,8 @@
 {
   "name": "omoide-yokocho",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "author": "Bawan Mahmud",
-  "homepage": "https://ionicframework.com/",
+  "homepage": "https://github.com/bawan-code/omoide-yokocho",
   "scripts": {
     "ng": "ng",
     "env": "node scripts/set-env.mjs",
@@ -73,5 +73,5 @@
     "vitest": "^5.1.0"
   },
   "prettier": "@ionic/prettier-config",
-  "description": "An Ionic project"
+  "description": "Omoide Yokocho – persönliche Erinnerungen an echten Orten hinterlassen und vor Ort wiederentdecken (Ionic/Angular/Capacitor, Modul 335)"
 }

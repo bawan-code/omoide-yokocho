@@ -65,7 +65,8 @@ describe('SettingsPage', () => {
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.querySelector('.profile .memory-title')?.textContent).toContain('Angemeldet als tester');
+    expect(element.querySelector('.profile .memory-title')?.textContent?.trim()).toBe('tester');
+    expect(element.querySelector('.profile .memory-meta')?.textContent).toContain('Angemeldet');
     expect(element.querySelector('ion-input')).toBeNull();
 
     fixture.componentInstance.startChangingUser();

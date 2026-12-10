@@ -17,9 +17,10 @@
     <div class="memory-row">
       <div class="memory-badge seal" aria-hidden="true">{{ initial() }}</div>
       <div class="memory-text">
-        <h2 class="memory-title">Angemeldet als {{ name }}</h2>
+        <!-- The name as title (long names are cut at the end), "Angemeldet" below -->
+        <h2 class="memory-title">{{ name }}</h2>
         <p class="memory-meta">
-          {{ store.notes().length }} {{ store.notes().length === 1 ? 'Erinnerung' : 'Erinnerungen' }}
+          Angemeldet · {{ store.notes().length }} {{ store.notes().length === 1 ? 'Erinnerung' : 'Erinnerungen' }}
         </p>
       </div>
       @if (!changingUser()) {
