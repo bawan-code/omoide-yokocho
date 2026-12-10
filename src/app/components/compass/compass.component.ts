@@ -26,6 +26,8 @@ interface CompassDot {
   toCenterY: string;
   /** The note was in the lantern before and is now leaving it again (release animation). */
   released: boolean;
+  /** Position of the distance label relative to the dot, `null` if it would overlap something. */
+  labelOffset: { x: number; y: number } | null;
   /** Further away than the compass range (but within COMPASS_HIDE_M), drawn on the edge. */
   outOfRange: boolean;
 }
@@ -61,6 +63,44 @@ function radiusFor(distance: number): number {
 function pointAt(degrees: number, radius: number): { x: number; y: number } {
   const radians = (degrees * Math.PI) / 180;
   return { x: CENTER + radius * Math.sin(radians), y: CENTER - radius * Math.cos(radians) };
+}
+
+/** Distance between the centre of a dot and the centre of its label. */
+const LABEL_OFFSET = 17;
+/** Space taken by a label and a dot (as circles), used to avoid overlaps. */
+const LABEL_SIZE = 12;
+const DOT_SIZE = 7;
+
+/**
+ * Places the distance labels so that they do not cover the lantern, other dots or other labels:
+ * each label goes outwards from its dot (inwards near the edge), otherwise to the other side.
+ * Closer notes are placed first; a label that fits nowhere is hidden (the distance is still read out).
+ */
+function placeLabels(dots: { x: number; y: number }[]): ({ x: number; y: number } | null)[] {
+  const taken: { x: number; y: number; size: number }[] = dots.map((dot) => ({ ...dot, size: DOT_SIZE }));
+  return dots.map((dot) => {
+    const dx = dot.x - CENTER;
+    const dy = dot.y - CENTER;
+    const r = Math.hypot(dx, dy) || 1;
+    const outward = { x: (dx / r) * LABEL_OFFSET, y: (dy / r) * LABEL_OFFSET };
+    const inward = { x: -outward.x, y: -outward.y };
+    const nearEdge = r + LABEL_OFFSET > RADIUS - 6;
+    for (const offset of nearEdge ? [inward, outward] : [outward, inward]) {
+      const label = { x: dot.x + offset.x, y: dot.y + offset.y };
+      const fits =
+        Math.hypot(label.x - CENTER, label.y - CENTER) > LANTERN_RADIUS + 26 &&
+        taken.every(
+          (other) =>
+            (other.x === dot.x && other.y === dot.y) ||
+            Math.hypot(label.x - other.x, label.y - other.y) > LABEL_SIZE + other.size,
+        );
+      if (fits) {
+        taken.push({ ...label, size: LABEL_SIZE });
+        return offset;
+      }
+    }
+    return null;
+  });
 }
 
 /** Fixed pseudo-random stars (same sky on every start), kept away from the lantern. */
@@ -182,27 +222,29 @@ export class CompassComponent {
 
   protected readonly dots = computed<CompassDot[]>(() => {
     const before = this.lanternIds().before;
-    return (
-      this.notes()
-        // Unknown position, further than 1 km or consumed by the lantern: no dot
-        .filter(
-          (item) =>
-            item.distance !== null && item.bearing !== null && item.distance <= COMPASS_HIDE_M && !item.unlocked,
-        )
-        .map((item) => {
-          const { x, y } = pointAt(item.bearing!, radiusFor(item.distance!));
-          return {
-            id: item.note.id,
-            title: item.note.title,
-            x,
-            y,
-            label: formatDistance(item.distance!),
-            toCenterX: `${CENTER - x}px`,
-            toCenterY: `${CENTER - y}px`,
-            released: before.has(item.note.id),
-            outOfRange: item.distance! > COMPASS_RANGE_M,
-          };
-        })
-    );
+    const visible = this.notes()
+      // Unknown position, further than 1 km or consumed by the lantern: no dot
+      .filter(
+        (item) => item.distance !== null && item.bearing !== null && item.distance <= COMPASS_HIDE_M && !item.unlocked,
+      )
+      // Closest first: their labels are placed first
+      .sort((a, b) => a.distance! - b.distance!);
+    const points = visible.map((item) => pointAt(item.bearing!, radiusFor(item.distance!)));
+    const labels = placeLabels(points);
+    return visible.map((item, i) => {
+      const { x, y } = points[i];
+      return {
+        id: item.note.id,
+        title: item.note.title,
+        x,
+        y,
+        label: formatDistance(item.distance!),
+        labelOffset: labels[i],
+        toCenterX: `${CENTER - x}px`,
+        toCenterY: `${CENTER - y}px`,
+        released: before.has(item.note.id),
+        outOfRange: item.distance! > COMPASS_RANGE_M,
+      };
+    });
   });
 }

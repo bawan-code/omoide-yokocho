@@ -159,7 +159,7 @@ omoide-yokocho/
 │   │   └── app.routes.ts        # Routen der Unterseiten
 │   ├── environments/            # Konfiguration (inkl. generierter supabase.config.ts)
 │   ├── testing/                 # Test-Hilfen (Fake-NotesService)
-│   └── theme/                   # Farben hell/dunkel (Theme «Laternen-Gasse»)
+│   └── theme/                   # Farben hell/dunkel (Theme «Laternen-Gasse»), Erinnerungs-Karten
 ├── public/                      # PWA: manifest.webmanifest und Icons
 ├── resources/                   # Quellbilder für App-Icon und Splashscreen
 ├── capacitor.config.ts

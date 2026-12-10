@@ -1,3 +1,6 @@
+/* Memory cards: same look on the compass tab and in "Meine Notizen" (Sass requires @use at the top) */
+@use './theme/memory-card';
+
 /*
  * App Global CSS
  * ----------------------------------------------------------------------------

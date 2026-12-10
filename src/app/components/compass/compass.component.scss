@@ -130,6 +130,15 @@
   }
 }
 
+// Viewing direction: fixed marker on top of the ring, like the index line of a hiking compass
+.heading-marker {
+  fill: var(--dial-paper);
+  stroke: var(--dial-sky-outer);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px rgba(247, 241, 230, 0.8));
+}
+
 // Lantern in the centre: breathes softly, glows brighter when the user is at a note
 .lantern-glow {
   transform-origin: 150px 150px;

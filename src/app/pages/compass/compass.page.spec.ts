@@ -38,8 +38,9 @@ describe('CompassPage', () => {
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
 
-    const titles = [...element.querySelectorAll('.slide strong')].map((el) => el.textContent?.trim());
-    expect(titles).toEqual(['Du bist bei «Erster Schnee»', 'Du bist bei «Zweite»']);
+    const titles = [...element.querySelectorAll('.slide .memory-title')].map((el) => el.textContent?.trim());
+    expect(titles).toEqual(['Erster Schnee', 'Zweite']);
+    expect(element.querySelectorAll('.slide .memory-card.lit')).toHaveLength(2);
     expect(element.querySelectorAll('.pager button')).toHaveLength(2);
   });
 });

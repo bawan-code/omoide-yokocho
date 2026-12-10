@@ -56,10 +56,29 @@ app-compass-dial {
   padding: 0 4px;
 }
 
-/* Several unlocked notes: one card per page, swipe left/right (CSS scroll snap) */
+/* Japanese name next to the app name in the header */
+.title-jp {
+  margin-left: 6px;
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  color: var(--ion-color-secondary);
+  opacity: 0.9;
+}
+
+/* One card (locked memory) */
+.memory-card.single {
+  margin: 0 16px;
+}
+
+/*
+ * Unlocked memories: one card per page, swipe left/right (CSS scroll snap).
+ * The small vertical padding keeps the card shadow from being cut off.
+ */
 .carousel {
   display: flex;
   overflow-x: auto;
+  padding: 4px 0 22px;
+  margin: -4px 0 -22px;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
@@ -71,10 +90,18 @@ app-compass-dial {
 
 .slide {
   flex: 0 0 100%;
+  padding: 0 16px;
   scroll-snap-align: center;
+}
 
-  .nearest {
-    margin: 0 16px;
+/* Several cards: each is a bit narrower, so the next one peeks in at the edge */
+.carousel.multi {
+  padding-inline: 24px;
+  scroll-padding-inline: 24px;
+
+  .slide {
+    flex-basis: calc(100% - 48px);
+    padding: 0 5px;
   }
 }
 
@@ -82,7 +109,7 @@ app-compass-dial {
   display: flex;
   justify-content: center;
   gap: 8px;
-  padding-top: 10px;
+  padding-top: 12px;
 
   button {
     width: 8px;
@@ -90,7 +117,7 @@ app-compass-dial {
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: var(--ion-color-step-300, rgba(0, 0, 0, 0.25));
+    background: rgba(var(--ion-text-color-rgb, 30, 27, 46), 0.25);
     transition:
       width 0.2s,
       background 0.2s;
@@ -98,42 +125,35 @@ app-compass-dial {
     &.active {
       width: 20px;
       border-radius: 4px;
-      background: var(--ion-color-primary);
+      background: var(--ion-color-secondary);
     }
   }
 }
 
-.nearest {
+/* Without compass sensor (e.g. desktop browser): one quiet line instead of a big box */
+.sensor-hint {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin: 0 16px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--ion-item-background, var(--ion-color-light));
-  border: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.1));
+  justify-content: center;
+  gap: 4px 6px;
+  margin: 12px 24px 0;
+  font-size: 0.78rem;
+  color: var(--ion-color-medium);
 
   ion-icon {
-    flex-shrink: 0;
-    font-size: 22px;
-    color: var(--ion-color-tertiary);
+    font-size: 15px;
   }
 
-  &.unlocked ion-icon {
+  button {
+    padding: 2px 4px;
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: 600;
     color: var(--ion-color-primary);
-  }
-}
-
-.nearest-text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 0.9rem;
-
-  span {
-    font-size: 0.8rem;
-    color: var(--ion-color-medium);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 }
 

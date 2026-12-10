@@ -40,7 +40,7 @@
     <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
     Hier vor Ort
   </h2>
-  <ion-list class="here-list" lines="none">
+  <ion-list class="memory-list" lines="none">
     @for (item of unlockedNotes(); track item.note.id) {
     <ng-container *ngTemplateOutlet="noteItem; context: { $implicit: item }"></ng-container>
     }
@@ -48,7 +48,7 @@
   } @if (lockedNotes().length > 0) { @if (unlockedNotes().length > 0) {
   <h2 class="section-title">Alle weiteren Erinnerungen</h2>
   }
-  <ion-list>
+  <ion-list class="memory-list" lines="none">
     @for (item of lockedNotes(); track item.note.id) {
     <ng-container *ngTemplateOutlet="noteItem; context: { $implicit: item }"></ng-container>
     }
@@ -57,25 +57,26 @@
 
   <ng-template #noteItem let-item>
     @let note = item.note;
-    <ion-item-sliding #sliding [class.here]="item.unlocked">
+    <!-- Same card as on the compass tab (theme/memory-card.scss); lit when the user is there -->
+    <ion-item-sliding #sliding class="memory-card" [class.lit]="item.unlocked">
       <ion-item [routerLink]="['/note', note.id]" [detail]="true">
-        <ion-icon
-          slot="start"
-          [name]="item.unlocked ? 'lock-open' : 'lock-closed'"
-          [color]="item.unlocked ? 'primary' : 'medium'"
-          [attr.aria-label]="item.unlocked ? 'Entsperrt' : 'Gesperrt'"
-        ></ion-icon>
-        <ion-label>
-          <h2>{{ note.title }}</h2>
+        <div slot="start" class="memory-badge">
+          <ion-icon
+            [name]="item.unlocked ? 'lock-open' : 'lock-closed'"
+            [attr.aria-label]="item.unlocked ? 'Entsperrt' : 'Gesperrt'"
+          ></ion-icon>
+        </div>
+        <div class="memory-text">
+          <h2 class="memory-title">{{ note.title }}</h2>
           @if (item.unlocked) {
-          <p class="here-hint">Du bist hier – deine Erinnerung wartet auf dich</p>
+          <p class="memory-meta">Du bist hier – deine Erinnerung wartet auf dich</p>
           } @else {
-          <p>
+          <p class="memory-meta">
             @if (item.distance !== null) {{{ formatDistance(item.distance) }} · } {{ note.created_at | date:
             'dd.MM.yyyy' }}
           </p>
           }
-        </ion-label>
+        </div>
       </ion-item>
       <ion-item-options side="end">
         <ion-item-option [routerLink]="['/note', note.id, 'edit']" (click)="sliding.close()">

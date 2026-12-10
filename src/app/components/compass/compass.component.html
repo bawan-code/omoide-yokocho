@@ -55,11 +55,17 @@
 
     @for (cardinal of cardinals; track cardinal.label) {
       <g class="cardinal" [class.north]="cardinal.north" [attr.transform]="cardinal.transform">
-        <text class="kanji" y="-2">{{ cardinal.kanji }}</text>
-        <text class="latin" y="10">{{ cardinal.label }}</text>
+        <text class="kanji" [attr.y]="cardinal.north ? -2 : 0">{{ cardinal.kanji }}</text>
+        <!-- Only north gets a Latin letter, as a quiet hint for people who do not read kanji -->
+        @if (cardinal.north) {
+          <text class="latin" y="10">N</text>
+        }
       </g>
     }
   </g>
+
+  <!-- Fixed marker at the top: this is where the user is looking (does not turn) -->
+  <path class="heading-marker" d="M150 29 L143.5 14 L156.5 14 Z" aria-hidden="true" />
 
   <!--
     Lantern in the centre (does not turn): the body is the unlock zone.
@@ -125,9 +131,12 @@
         <circle class="hit" r="18" />
         <circle class="halo" r="13" fill="url(#oy-orb)" />
         <circle class="core" r="5" />
-        <g [attr.transform]="'rotate(' + uprightRotation() + ')'">
-          <text class="distance" y="19">{{ dot.label }}</text>
-        </g>
+        <!-- Distance label beside the dot (placed so it does not overlap), kept upright -->
+        @if (dot.labelOffset; as offset) {
+          <g [attr.transform]="'translate(' + offset.x + ' ' + offset.y + ') rotate(' + uprightRotation() + ')'">
+            <text class="distance">{{ dot.label }}</text>
+          </g>
+        }
       </g>
     }
   </g>

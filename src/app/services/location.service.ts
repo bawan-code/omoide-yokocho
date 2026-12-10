@@ -78,13 +78,10 @@ export class LocationService {
   private async watch(): Promise<void> {
     if (this.watchId) return;
     try {
-      this.watchId = await Geolocation.watchPosition(
-        WATCH_OPTIONS,
-        (position, error) => {
-          if (position) this.update(position);
-          else if (error) this._error.set(this.describe(error));
-        },
-      );
+      this.watchId = await Geolocation.watchPosition(WATCH_OPTIONS, (position, error) => {
+        if (position) this.update(position);
+        else if (error) this._error.set(this.describe(error));
+      });
     } catch (error) {
       this._error.set(this.describe(error));
     }

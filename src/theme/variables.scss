@@ -40,6 +40,8 @@
 
   /* Small red text: primary is only 4.4:1 on paper, so the darker shade is used (docs/theme.md) */
   --oy-text-accent: #B03828;
+  /* Amber text on cards ("Du bist hier"): darker in light mode for contrast on paper (5.2:1) */
+  --oy-text-amber: #9A5B0E;
 
   /* Steps between background and text, used by Ionic for borders and muted text */
   --ion-background-color-step-50: #ece6dd;
@@ -123,6 +125,7 @@
 
   /* Small red text (see above) */
   --oy-text-accent: #E0584A;
+  --oy-text-amber: #F0B55A;
 
   /* Steps between background and text, used by Ionic for borders and muted text */
   --ion-background-color-step-50: #201e28;

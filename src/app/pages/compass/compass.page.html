@@ -1,13 +1,13 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Omoide Yokocho</ion-title>
+    <ion-title>Omoide Yokocho <span class="title-jp" lang="ja">思い出横丁</span></ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Omoide Yokocho</ion-title>
+      <ion-title size="large">Omoide Yokocho <span class="title-jp" lang="ja">思い出横丁</span></ion-title>
     </ion-toolbar>
   </ion-header>
 
@@ -33,10 +33,11 @@
     <!-- Card area: centred between the header and the compass -->
     <div class="cards">
       @if (unlockedNotes().length > 0) {
-      <!-- At one or more notes: one card each, swipe left/right if there are several -->
+      <!-- At one or more notes: one lit card each; several can be swiped (the next one peeks in) -->
       <div
         #carousel
         class="carousel"
+        [class.multi]="unlockedNotes().length > 1"
         [attr.aria-roledescription]="unlockedNotes().length > 1 ? 'Karussell' : null"
         (scroll)="onCarouselScroll(carousel)"
       >
@@ -45,15 +46,16 @@
           class="slide"
           [attr.aria-label]="unlockedNotes().length > 1 ? 'Erinnerung ' + (i + 1) + ' von ' + unlockedNotes().length : null"
         >
-          <div class="nearest unlocked">
-            <ion-icon name="lock-open" aria-hidden="true"></ion-icon>
-            <div class="nearest-text">
-              <strong>Du bist bei «{{ item.note.title }}»</strong>
-              @if (unlockedNotes().length > 1) {
-              <span>{{ i + 1 }} von {{ unlockedNotes().length }} · wischen für weitere</span>
-              }
+          <div class="memory-card lit">
+            <div class="memory-row">
+              <div class="memory-badge"><ion-icon name="lock-open" aria-hidden="true"></ion-icon></div>
+              <div class="memory-text">
+                <h2 class="memory-title">{{ item.note.title }}</h2>
+                <!-- The position (1 of 2 …) is shown by the dots below the cards -->
+                <p class="memory-meta">Du bist hier</p>
+              </div>
+              <ion-button size="small" (click)="openNote(item.note.id)">Öffnen</ion-button>
             </div>
-            <ion-button size="small" (click)="openNote(item.note.id)">Öffnen</ion-button>
           </div>
         </div>
         }
@@ -70,22 +72,24 @@
         }
       </div>
       } } @else if (store.nearest(); as nearest) {
-      <div class="nearest">
-        <ion-icon name="lock-closed" aria-hidden="true"></ion-icon>
-        <div class="nearest-text">
-          <strong>Nächste Erinnerung: «{{ nearest.note.title }}»</strong>
-          <span>noch {{ formatDistance(nearest.distance! - unlockRadius) }} bis zum Entsperren</span>
-          @if (proximity.vibration(); as vibration) {
-          <div
-            class="vibration"
-            [attr.aria-label]="'Vibration ' + (vibration.intensity * 100 | number: '1.0-0') + ' %'"
-          >
-            <ion-icon name="pulse" aria-hidden="true"></ion-icon>
-            <div class="bar"><div [style.width.%]="vibration.intensity * 100"></div></div>
+      <div class="memory-card single">
+        <div class="memory-row">
+          <div class="memory-badge"><ion-icon name="lock-closed" aria-hidden="true"></ion-icon></div>
+          <div class="memory-text">
+            <h2 class="memory-title">{{ nearest.note.title }}</h2>
+            <p class="memory-meta">Nächste · noch {{ formatDistance(nearest.distance! - unlockRadius) }}</p>
+            @if (proximity.vibration(); as vibration) {
+            <div
+              class="vibration"
+              [attr.aria-label]="'Vibration ' + (vibration.intensity * 100 | number: '1.0-0') + ' %'"
+            >
+              <ion-icon name="pulse" aria-hidden="true"></ion-icon>
+              <div class="bar"><div [style.width.%]="vibration.intensity * 100"></div></div>
+            </div>
+            }
           </div>
-          }
+          <ion-button size="small" fill="outline" (click)="openNote(nearest.note.id)">Details</ion-button>
         </div>
-        <ion-button size="small" fill="outline" (click)="openNote(nearest.note.id)">Details</ion-button>
       </div>
       } @else if (store.notes().length === 0 && !store.loading()) {
       <p class="message small">Noch keine Erinnerungen. Tippe auf +, um hier eine zu hinterlassen.</p>
@@ -102,14 +106,13 @@
     <!-- Same height as the card area, so the compass stays in the middle -->
     <div class="below">
       @if (!headingService.available()) {
-      <div class="message small">
-        <p>Kein Kompass-Sensor aktiv: Norden ist oben.</p>
-        @if (headingService.needsPermission()) {
-        <ion-button size="small" fill="outline" (click)="headingService.requestPermission()">
-          Kompass aktivieren
-        </ion-button>
+      <!-- Quiet hint: most phones have a compass sensor, then this is not shown -->
+      <p class="sensor-hint">
+        <ion-icon name="compass-outline" aria-hidden="true"></ion-icon>
+        Ohne Kompass-Sensor ist Norden oben. @if (headingService.needsPermission()) {
+        <button type="button" (click)="headingService.requestPermission()">Aktivieren</button>
         }
-      </div>
+      </p>
       }
     </div>
   </div>

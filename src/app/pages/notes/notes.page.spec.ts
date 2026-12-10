@@ -35,13 +35,14 @@ describe('NotesPage', () => {
     // Away from the note: only the normal list
     location.position.set(AWAY_FROM_TEST_NOTE);
     fixture.detectChanges();
-    expect(element.querySelector('.here-list')).toBeNull();
+    expect(element.querySelector('.memory-card.lit')).toBeNull();
     expect(element.querySelectorAll('ion-item-sliding')).toHaveLength(1);
 
-    // On site: the note moves to the "Hier vor Ort" list
+    // On site: the note moves to the "Hier vor Ort" list and its card lights up
     location.position.set(AT_TEST_NOTE);
     fixture.detectChanges();
-    expect(element.querySelectorAll('.here-list ion-item-sliding.here')).toHaveLength(1);
+    expect(element.querySelector('h2.section-title.here')).not.toBeNull();
+    expect(element.querySelectorAll('ion-item-sliding.memory-card.lit')).toHaveLength(1);
     expect(element.querySelectorAll('ion-item-sliding')).toHaveLength(1);
   });
 });

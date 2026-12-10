@@ -15,7 +15,7 @@ import {
   NavController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, lockClosed, lockOpen, navigate, pulse } from 'ionicons/icons';
+import { add, compassOutline, lockClosed, lockOpen, navigate, pulse } from 'ionicons/icons';
 
 import { CompassComponent } from '../../components/compass/compass.component';
 import { HeadingService } from '../../services/heading.service';
@@ -71,7 +71,7 @@ export class CompassPage {
   protected readonly activeSlide = signal(0);
 
   constructor() {
-    addIcons({ add, lockClosed, lockOpen, navigate, pulse });
+    addIcons({ add, compassOutline, lockClosed, lockOpen, navigate, pulse });
     // Fewer cards than before (a note was left): keep the dot on an existing card
     effect(() => {
       const last = Math.max(this.unlockedNotes().length - 1, 0);
@@ -79,14 +79,20 @@ export class CompassPage {
     });
   }
 
-  /** Swiping: the card that fills most of the carousel is the active one. */
+  /** Swiping: the card closest to the middle is the active one. */
   onCarouselScroll(carousel: HTMLElement): void {
-    if (carousel.clientWidth > 0) this.activeSlide.set(Math.round(carousel.scrollLeft / carousel.clientWidth));
+    const width = this.slideWidth(carousel);
+    if (width > 0) this.activeSlide.set(Math.round(carousel.scrollLeft / width));
   }
 
   /** Tapping a dot scrolls to its card. */
   showSlide(carousel: HTMLElement, index: number): void {
-    carousel.scrollTo({ left: index * carousel.clientWidth, behavior: 'smooth' });
+    carousel.scrollTo({ left: index * this.slideWidth(carousel), behavior: 'smooth' });
+  }
+
+  /** Width of one card in the carousel (narrower than the carousel, so the next card peeks in). */
+  private slideWidth(carousel: HTMLElement): number {
+    return (carousel.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
   }
 
   openNote(id: string): void {

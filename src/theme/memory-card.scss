@@ -1,0 +1,123 @@
+/*
+ * Memory cards: one look for a memory on the compass tab and in "Meine Notizen" (docs/theme.md).
+ *
+ * .memory-card        locked memory: warm paper card
+ * .memory-card.lit    the user is there: amber tint and border, glowing lantern badge
+ *
+ * Inside: .memory-badge (round icon), .memory-text with .memory-title and .memory-meta.
+ * Works on a <div class="memory-row"> (compass) and on an <ion-item> inside <ion-item-sliding> (list).
+ */
+
+.memory-card {
+  --mc-background: var(--ion-item-background, #fffbf4);
+  --mc-border: rgba(var(--ion-text-color-rgb, 30, 27, 46), 0.08);
+  --mc-title: var(--ion-text-color, #1e1b2e);
+  --mc-meta: var(--ion-color-medium, #6b6880);
+
+  display: block;
+  border-radius: 16px;
+  border: 1px solid var(--mc-border);
+  background: var(--mc-background);
+  box-shadow:
+    0 1px 2px rgba(21, 19, 31, 0.06),
+    0 6px 16px rgba(21, 19, 31, 0.06);
+
+  ion-item {
+    --background: transparent;
+    --color: var(--mc-title);
+    --padding-start: 14px;
+    --inner-padding-end: 10px;
+    --min-height: 72px;
+    --detail-icon-color: var(--mc-meta);
+    --detail-icon-opacity: 0.8;
+  }
+}
+
+/*
+ * The user is at this memory: same card with a warm amber tint and border, so it stands out
+ * without drowning out the rest of the page. Only the small lantern badge glows.
+ */
+.memory-card.lit {
+  --mc-background:
+    linear-gradient(
+      100deg,
+      rgba(var(--ion-color-secondary-rgb, 232, 163, 61), 0.16),
+      rgba(var(--ion-color-secondary-rgb, 232, 163, 61), 0.04) 65%
+    ),
+    var(--ion-item-background, #fffbf4);
+  --mc-border: rgba(var(--ion-color-secondary-rgb, 232, 163, 61), 0.6);
+  --mc-meta: var(--oy-text-amber, #9a5b0e);
+}
+
+.memory-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 14px;
+}
+
+/* Round badge with the lock */
+.memory-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-right: 14px;
+  border-radius: 50%;
+  background: rgba(var(--ion-color-tertiary-rgb, 46, 58, 89), 0.12);
+  color: var(--ion-color-tertiary, #2e3a59);
+  font-size: 20px;
+
+  .memory-row & {
+    margin-right: 0;
+  }
+
+  .memory-card.lit & {
+    background: radial-gradient(circle at 40% 35%, #e0584a 0%, #c8402e 70%);
+    color: #f7f1e6;
+    animation: memory-badge-glow 3s ease-in-out infinite;
+  }
+}
+
+.memory-text {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.memory-title {
+  margin: 0 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--oy-heading-font, serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--mc-title);
+}
+
+.memory-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--mc-meta);
+}
+
+/* The lantern badge glows softly, like a candle behind paper */
+@keyframes memory-badge-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(224, 88, 74, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(224, 88, 74, 0.65);
+  }
+}
+
+/* No movement for users who turned animations off */
+@media (prefers-reduced-motion: reduce) {
+  .memory-card.lit .memory-badge {
+    animation: none;
+    box-shadow: 0 0 8px rgba(224, 88, 74, 0.5);
+  }
+}
