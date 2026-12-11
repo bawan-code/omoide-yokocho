@@ -1,5 +1,121 @@
 .hint {
-  display: block;
+  margin: 0;
   padding: 0 20px;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+/* Who is signed in: same card style as the memories (theme/memory-card.scss) */
+.memory-card.profile {
+  margin: 16px 16px 8px;
+}
+
+/* Badge with the initial, like a red hanko seal */
+.memory-badge.seal {
+  border-radius: 10px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-family: var(--oy-heading-font, serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+/* Enter or change the name */
+.user-form {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.user-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+
+/* Round icon in front of a setting, same indigo as the badges on the cards */
+.setting-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 14px;
+  border-radius: 50%;
+  background: rgba(var(--ion-color-tertiary-rgb), 0.12);
+  color: var(--ion-color-tertiary);
+  font-size: 17px;
+
+  &.light {
+    background: transparent;
+    font-size: 22px;
+  }
+}
+
+/* Hell / Dunkel: compact choice with sun and moon */
+.appearance ion-segment {
+  width: 170px;
+
+  ion-segment-button {
+    --padding-top: 4px;
+    --padding-bottom: 4px;
+    min-height: 44px;
+    font-size: 0.8rem;
+  }
+
+  ion-icon {
+    font-size: 17px;
+    margin: 0 0 2px;
+  }
+}
+
+.test-vibration ion-label {
+  color: var(--ion-color-tertiary);
+}
+
+/* Notifications are blocked in the system settings */
+.blocked {
+  color: var(--oy-text-amber) !important;
+  font-weight: 500;
+}
+
+/* About the app */
+.about {
+  padding: 32px 24px 40px;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  img {
+    display: block;
+    margin: 0 auto 8px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--ion-text-color);
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+  }
+
+  .about-jp {
+    color: var(--ion-color-secondary-shade);
+    letter-spacing: 0.05em;
+  }
+
+  .about-version {
+    margin-top: 10px;
+    font-size: 0.72rem;
+    opacity: 0.8;
+  }
+}
+
+/* Ionic cuts toggle labels to one line; let descriptions and the blocked notice wrap instead */
+ion-toggle::part(label) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }

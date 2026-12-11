@@ -11,34 +11,84 @@
     </ion-toolbar>
   </ion-header>
 
-  <ion-list inset>
-    <ion-item>
+  <!-- Simulated login: who is signed in (card style from theme/memory-card.scss) -->
+  @if (settings.username(); as name) {
+  <div class="memory-card profile">
+    <div class="memory-row">
+      <div class="memory-badge seal" aria-hidden="true">{{ initial() }}</div>
+      <div class="memory-text">
+        <!-- The name as title (long names are cut at the end), "Angemeldet" below -->
+        <h2 class="memory-title">{{ name }}</h2>
+        <p class="memory-meta">
+          Angemeldet · {{ store.notes().length }} {{ store.notes().length === 1 ? 'Erinnerung' : 'Erinnerungen' }}
+        </p>
+      </div>
+      @if (!changingUser()) {
+      <ion-button size="small" fill="outline" (click)="startChangingUser()">Wechseln</ion-button>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- Enter a name: always without a user, otherwise after "Wechseln" -->
+  @if (!settings.username() || changingUser()) {
+  <ion-list inset class="user-form">
+    <ion-item lines="none">
       <ion-input
         label="Benutzername"
         labelPlacement="stacked"
         placeholder="z.B. bawan"
-        maxlength="50"
+        helperText="2–50 Zeichen: Buchstaben, Zahlen, Punkt, Binde- und Unterstrich"
+        [errorText]="usernameError()"
+        [maxlength]="usernameMaxLength"
         autocapitalize="off"
-        [clearInput]="true"
-        [value]="settings.username()"
-        (ionChange)="saveUsername($event.detail.value)"
+        autocomplete="username"
+        [formControl]="username"
+        (keyup.enter)="saveUsername()"
       ></ion-input>
     </ion-item>
+    <div class="user-actions">
+      @if (settings.username()) {
+      <ion-button fill="clear" size="small" (click)="cancelChangingUser()">Abbrechen</ion-button>
+      }
+      <ion-button size="small" (click)="saveUsername()">{{ settings.username() ? 'Wechseln' : 'Anmelden' }}</ion-button>
+    </div>
   </ion-list>
-  <ion-note class="hint">
-    Simulierter Login: Der Benutzername bestimmt, welche Erinnerungen geladen werden. Er wird nur auf diesem Gerät
-    gespeichert.
-  </ion-note>
+  }
+  <p class="hint">
+    Simulierter Login: Der Name bestimmt, welche Erinnerungen geladen werden. Mit einem anderen Namen siehst du andere
+    Erinnerungen.
+  </p>
 
   <ion-list inset>
     <ion-list-header>
       <ion-label>Darstellung</ion-label>
     </ion-list-header>
+    <!-- Manual dark mode: day (washi paper) or night (night sky) -->
+    <ion-item class="appearance">
+      <ion-label>Erscheinungsbild</ion-label>
+      <ion-segment
+        slot="end"
+        [value]="settings.darkMode() ? 'dark' : 'light'"
+        (ionChange)="setDarkMode($event.detail.value === 'dark')"
+        aria-label="Erscheinungsbild"
+      >
+        <ion-segment-button value="light">
+          <ion-icon name="sunny" aria-hidden="true"></ion-icon>
+          <ion-label>Hell</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="dark">
+          <ion-icon name="moon" aria-hidden="true"></ion-icon>
+          <ion-label>Dunkel</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-item>
     <ion-item>
-      <ion-toggle [checked]="settings.darkMode()" (ionChange)="setDarkMode($event.detail.checked)">
+      <div slot="start" class="setting-icon"><ion-icon name="compass" aria-hidden="true"></ion-icon></div>
+      <ion-toggle [checked]="settings.compassDetails()" (ionChange)="setCompassDetails($event.detail.checked)">
         <ion-label>
-          Dark Mode
-          <p>Nachtfarben der Laternen-Gasse</p>
+          Kompass-Details
+          <p>Koordinaten, Blickrichtung, Massstab</p>
         </ion-label>
       </ion-toggle>
     </ion-item>
@@ -49,6 +99,7 @@
       <ion-label>Unterwegs</ion-label>
     </ion-list-header>
     <ion-item>
+      <div slot="start" class="setting-icon"><ion-icon name="pulse" aria-hidden="true"></ion-icon></div>
       <ion-toggle [checked]="settings.vibration()" (ionChange)="setVibration($event.detail.checked)">
         <ion-label>
           Vibration
@@ -56,14 +107,42 @@
         </ion-label>
       </ion-toggle>
     </ion-item>
+    <ion-item
+      button
+      [detail]="false"
+      [disabled]="!settings.vibration() || testingVibration()"
+      (click)="testVibration()"
+      class="test-vibration"
+    >
+      <div slot="start" class="setting-icon light">
+        <ion-icon name="play-circle-outline" aria-hidden="true"></ion-icon>
+      </div>
+      <ion-label>
+        {{ testingVibration() ? 'Vibriert …' : 'Vibration testen' }}
+        <p>So fühlt es sich an, wenn du einer Erinnerung näherkommst</p>
+      </ion-label>
+    </ion-item>
     <ion-item>
+      <div slot="start" class="setting-icon"><ion-icon name="notifications" aria-hidden="true"></ion-icon></div>
       <ion-toggle [checked]="settings.notifications()" (ionChange)="setNotifications($event.detail.checked)">
         <ion-label>
           Benachrichtigungen
           <p>Wenn du an einer Erinnerung vorbeikommst</p>
+          @if (notificationsBlocked()) {
+          <p class="blocked">Im System blockiert – in den Geräte-Einstellungen erlauben</p>
+          }
         </ion-label>
       </ion-toggle>
     </ion-item>
   </ion-list>
-  <ion-note class="hint">Vibration und Benachrichtigungen funktionieren, solange die App geöffnet ist.</ion-note>
+  <p class="hint">Vibration und Benachrichtigungen funktionieren, solange die App geöffnet ist.</p>
+
+  <!-- About the app -->
+  <footer class="about">
+    <img src="assets/icon/favicon.png" alt="" width="48" height="48" />
+    <h2>Omoide Yokocho</h2>
+    <p class="about-jp" lang="ja">思い出横丁 · Gasse der Erinnerungen</p>
+    <p>Hinterlasse Erinnerungen an echten Orten und finde sie wieder, wenn du zurückkommst.</p>
+    <p class="about-version">Version {{ version }}</p>
+  </footer>
 </ion-content>

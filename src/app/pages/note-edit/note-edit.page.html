@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/compass" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ isEdit() ? 'Notiz bearbeiten' : 'Neue Notiz' }}</ion-title>
+    <ion-title>{{ isEdit() ? 'Erinnerung bearbeiten' : 'Neue Erinnerung' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -11,16 +11,51 @@
   @if (loading()) {
   <div class="center"><ion-spinner></ion-spinner></div>
   } @else {
+  <!-- Where the memory is left: same card style as on the other tabs -->
+  <div class="memory-card place" [class.warn]="!isEdit() && inaccurate()">
+    <div class="memory-row">
+      <div class="memory-badge">
+        @if (isEdit() || location.position()) {
+        <ion-icon name="location" aria-hidden="true"></ion-icon>
+        } @else {
+        <ion-spinner name="dots" aria-hidden="true"></ion-spinner>
+        }
+      </div>
+      <div class="memory-text">
+        @if (isEdit()) {
+        <h2 class="memory-title">Ort der Erinnerung</h2>
+        <p class="memory-meta">
+          Bleibt unverändert @if (distance() !== null) { · {{ formatDistance(distance()!) }} von dir }
+        </p>
+        } @else if (location.position(); as position) {
+        <h2 class="memory-title">Hier, an deinem Standort</h2>
+        @if (inaccurate()) {
+        <p class="memory-meta">
+          Ungenau: ± {{ position.accuracy | number: '1.0-0' }} m – draussen wird es meist genauer
+        </p>
+        } @else {
+        <p class="memory-meta">Genau auf ± {{ position.accuracy | number: '1.0-0' }} m</p>
+        } } @else if (location.error(); as error) {
+        <h2 class="memory-title">Kein Standort</h2>
+        <p class="memory-meta">{{ error }}</p>
+        } @else {
+        <h2 class="memory-title">Standort wird bestimmt …</h2>
+        <p class="memory-meta">Einen Moment, die Erinnerung bleibt an diesem Ort.</p>
+        }
+      </div>
+    </div>
+  </div>
+
   <ion-list inset>
     <ion-item>
       <ion-input
         label="Titel *"
         labelPlacement="stacked"
         placeholder="z.B. Erster Schnee"
+        [errorText]="title.getError('invalid')"
         [maxlength]="titleMaxLength"
         [counter]="true"
-        [value]="title()"
-        (ionInput)="title.set($event.detail.value ?? '')"
+        [formControl]="title"
       ></ion-input>
     </ion-item>
     @if (contentLocked()) {
@@ -39,8 +74,11 @@
         placeholder="Was ist hier passiert?"
         [autoGrow]="true"
         rows="5"
-        [value]="content()"
-        (ionInput)="content.set($event.detail.value ?? '')"
+        helperText="Optional"
+        [errorText]="content.getError('invalid')"
+        [maxlength]="contentMaxLength"
+        [counter]="true"
+        [formControl]="content"
       ></ion-textarea>
     </ion-item>
     }
@@ -57,16 +95,12 @@
   </ion-list>
   }
 
-  <ion-note class="hint">
-    {{ isEdit() ? 'Der Ort der Notiz bleibt unverändert.' : 'Die Notiz wird an deinem aktuellen Standort gespeichert.'
-    }}
-  </ion-note>
-
   <div class="actions">
-    <ion-button expand="block" [disabled]="!canSave()" (click)="save()">
+    <ion-button expand="block" [disabled]="busy()" (click)="save()">
       @if (saving()) {
       <ion-spinner name="crescent"></ion-spinner>
-      {{ media().kind === 'new' ? 'Wird hochgeladen …' : '' }} } @else { Speichern }
+      {{ media().kind === 'new' ? 'Wird hochgeladen …' : '' }} } @else { {{ isEdit() ? 'Speichern' : 'Hier hinterlassen'
+      }} }
     </ion-button>
   </div>
   }

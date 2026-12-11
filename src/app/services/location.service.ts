@@ -16,6 +16,21 @@ export interface GeoPosition {
 const MAX_POSITION_AGE_MS = 10_000;
 
 /**
+ * Options for following the user while walking.
+ * - interval / minimumUpdateInterval (Android): a new position every second. Without them Android uses
+ *   `timeout` as the interval, i.e. only one update every 20 s.
+ * - maximumAge 0: never reuse an older cached position.
+ * - timeout: how long to wait for a fix before reporting an error.
+ */
+const WATCH_OPTIONS = {
+  enableHighAccuracy: true,
+  timeout: 20_000,
+  maximumAge: 0,
+  interval: 1_000,
+  minimumUpdateInterval: 1_000,
+};
+
+/**
  * Access to the device location (Capacitor Geolocation).
  * Watches the position while the app is in the foreground and pauses in the background.
  */
@@ -63,13 +78,10 @@ export class LocationService {
   private async watch(): Promise<void> {
     if (this.watchId) return;
     try {
-      this.watchId = await Geolocation.watchPosition(
-        { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 },
-        (position, error) => {
-          if (position) this.update(position);
-          else if (error) this._error.set(this.describe(error));
-        },
-      );
+      this.watchId = await Geolocation.watchPosition(WATCH_OPTIONS, (position, error) => {
+        if (position) this.update(position);
+        else if (error) this._error.set(this.describe(error));
+      });
     } catch (error) {
       this._error.set(this.describe(error));
     }

@@ -1,3 +1,6 @@
+/* Memory cards: same look on the compass tab and in "Meine Notizen" (Sass requires @use at the top) */
+@use './theme/memory-card';
+
 /*
  * App Global CSS
  * ----------------------------------------------------------------------------
@@ -54,4 +57,22 @@ h2,
 h3 {
   font-family: var(--oy-heading-font);
   font-weight: 600;
+}
+
+/* Form validation: invalid fields are red (danger). Valid fields use night indigo
+   instead of Ionic's default green, which does not fit the lantern theme.
+   The class selector is needed: Ionic sets the green with a class (scoped CSS), which beats a plain element selector. */
+ion-input.ion-valid,
+ion-textarea.ion-valid {
+  --highlight-color-valid: var(--ion-color-tertiary);
+}
+
+/* Buttons in normal case instead of capitals: calmer next to the serif headings */
+ion-button,
+ion-segment-button,
+/* Dialog buttons: Ionic sets the capitals with its own class, so a more specific selector is needed */
+ion-alert .alert-button.sc-ion-alert-md,
+ion-alert .alert-button.sc-ion-alert-ios {
+  text-transform: none;
+  letter-spacing: normal;
 }

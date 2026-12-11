@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omoide Yokocho – Klickbares Wireframe</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #eceae6; color: #222; display: flex; gap: 40px;
+    justify-content: center; align-items: flex-start; padding: 32px 16px; flex-wrap: wrap;
+  }
+
+  /* ---------- Side panel ---------- */
+  .panel { width: 300px; background: #fff; border: 2px solid #222; border-radius: 10px; padding: 18px; }
+  .panel h1 { font-size: 18px; margin: 0 0 4px; }
+  .panel p.sub { margin: 0 0 16px; font-size: 13px; color: #666; }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #666; margin: 18px 0 8px; }
+  .panel ol { margin: 0; padding-left: 0; list-style: none; counter-reset: s; }
+  .panel li button {
+    width: 100%; text-align: left; background: none; border: 1.5px solid #ccc; border-radius: 6px;
+    padding: 7px 10px; margin-bottom: 6px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .panel li button.active { border-color: #222; background: #f4f2ee; font-weight: 600; }
+  .panel label { font-size: 14px; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .panel select, .panel input[type=range] { width: 100%; margin-top: 6px; }
+  .panel .small { font-size: 12px; color: #666; margin-top: 4px; }
+  .panel .btn { width: 100%; margin-top: 8px; }
+
+  /* ---------- Phone ---------- */
+  .phone {
+    width: 360px; height: 740px; border: 3px solid #222; border-radius: 36px; background: #fff;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 8px 8px 0 #222;
+  }
+  .statusbar { height: 28px; font-size: 11px; display: flex; justify-content: space-between; padding: 8px 22px 0; color: #555; }
+  #screen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .content { flex: 1; overflow-y: auto; padding: 14px; }
+
+  /* Dark mode (manual, from settings) */
+  .phone.dark { background: #1d1d1f; color: #eee; border-color: #222; }
+  .phone.dark .statusbar { color: #aaa; }
+  .phone.dark .header, .phone.dark .tabbar { background: #2a2a2d; border-color: #555; }
+  .phone.dark .box, .phone.dark .card, .phone.dark .item, .phone.dark input, .phone.dark textarea,
+  .phone.dark .segment, .phone.dark .dial { background: #2a2a2d; color: #eee; border-color: #666; }
+  .phone.dark .muted { color: #999; }
+  .phone.dark .btn { background: #eee; color: #111; border-color: #eee; }
+  .phone.dark .btn.outline { background: none; color: #eee; }
+
+  /* ---------- Wireframe components ---------- */
+  [data-ion] { position: relative; }
+  .header {
+    height: 52px; border-bottom: 2px solid #222; display: flex; align-items: center; gap: 10px;
+    padding: 0 14px; font-weight: 700; font-size: 17px; background: #f4f2ee;
+  }
+  .header .back { border: none; background: none; font-size: 20px; cursor: pointer; padding: 0 4px; color: inherit; }
+  .tabbar { height: 62px; border-top: 2px solid #222; display: flex; background: #f4f2ee; }
+  .tabbar button {
+    flex: 1; border: none; background: none; font: inherit; font-size: 11px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: inherit; opacity: .55;
+  }
+  .tabbar button .ic { font-size: 20px; }
+  .tabbar button.on { opacity: 1; font-weight: 700; }
+  .btn {
+    border: 2px solid #222; background: #222; color: #fff; border-radius: 8px; padding: 10px 14px;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .btn.outline { background: #fff; color: #222; }
+  .btn.danger { background: #b3261e; border-color: #b3261e; }
+  .btn.block { width: 100%; }
+  .muted { color: #777; font-size: 13px; }
+  .box { border: 2px dashed #999; border-radius: 8px; padding: 12px; text-align: center; color: #777; background: #fafafa; }
+  .card { border: 2px solid #222; border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fff; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  input[type=text], textarea {
+    width: 100%; border: 2px solid #222; border-radius: 8px; padding: 9px 10px; font: inherit; background: #fff;
+  }
+  textarea { height: 90px; resize: none; }
+  .segment { display: flex; border: 2px solid #222; border-radius: 8px; overflow: hidden; background: #fff; }
+  .segment button { flex: 1; border: none; background: none; padding: 8px; font: inherit; cursor: pointer; color: inherit; }
+  .segment button + button { border-left: 2px solid #222; }
+  .segment button.on { background: #222; color: #fff; }
+  .phone.dark .segment button.on { background: #eee; color: #111; }
+
+  /* Compass */
+  .dial {
+    width: 280px; height: 280px; border: 3px solid #222; border-radius: 50%; margin: 8px auto 10px;
+    position: relative; background: #fff;
+  }
+  .dial .ring { position: absolute; border: 1.5px dashed #bbb; border-radius: 50%; }
+  .dial .north { position: absolute; font-weight: 800; font-size: 14px; }
+  .dial .me { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 26px; }
+  .dot {
+    position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #222; background: #fff;
+    transform: translate(-50%, -50%); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 11px;
+  }
+  .dot.near { background: #222; color: #fff; }
+  .dot span { position: absolute; top: 22px; font-size: 10px; white-space: nowrap; color: inherit; }
+  .dot.near span { color: #222; }
+  .phone.dark .dot { background: #2a2a2d; border-color: #eee; }
+  .phone.dark .dot.near { background: #eee; color: #111; }
+  .phone.dark .dot.near span { color: #eee; }
+  .info { display: flex; justify-content: space-between; font-size: 13px; }
+  .vib { margin-top: 10px; font-size: 13px; }
+  .vib .bar { height: 8px; border: 1.5px solid #222; border-radius: 4px; margin-top: 4px; overflow: hidden; }
+  .vib .bar div { height: 100%; background: #222; }
+  .phone.dark .vib .bar { border-color: #eee; } .phone.dark .vib .bar div { background: #eee; }
+  .fab {
+    position: absolute; right: 18px; bottom: 80px; width: 56px; height: 56px; border-radius: 50%;
+    border: 2px solid #222; background: #222; color: #fff; font-size: 28px; cursor: pointer;
+  }
+  .phone.dark .fab { background: #eee; color: #111; }
+
+  /* List */
+  .item { display: flex; align-items: center; border: 2px solid #222; border-radius: 8px; margin-bottom: 8px; background: #fff; overflow: hidden; }
+  .item .main { flex: 1; padding: 10px 12px; cursor: pointer; }
+  .item .main b { display: block; }
+  .item .opts { display: flex; }
+  .item .opts button { border: none; border-left: 2px solid #222; padding: 0 12px; height: 56px; font: inherit; font-size: 12px; cursor: pointer; background: #ddd; }
+  .item .opts button.del { background: #b3261e; color: #fff; }
+
+  /* Toggles */
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1.5px solid #ddd; }
+  .switch { width: 46px; height: 26px; border: 2px solid #222; border-radius: 13px; position: relative; cursor: pointer; background: #fff; }
+  .switch::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #222; top: 2px; left: 2px; transition: left .15s; }
+  .switch.on { background: #222; } .switch.on::after { background: #fff; left: 22px; }
+  .phone.dark .switch { border-color: #eee; background: #2a2a2d; } .phone.dark .switch::after { background: #eee; }
+  .phone.dark .switch.on { background: #eee; } .phone.dark .switch.on::after { background: #111; }
+
+  /* Lock */
+  .lock { text-align: center; padding: 28px 10px; }
+  .lock .big { font-size: 48px; }
+  .lock .dist { font-size: 28px; font-weight: 800; margin: 6px 0; }
+  .progress { height: 10px; border: 2px solid #222; border-radius: 5px; overflow: hidden; margin: 10px 0; }
+  .progress div { height: 100%; background: #222; }
+  .phone.dark .progress { border-color: #eee; } .phone.dark .progress div { background: #eee; }
+
+  /* Overlays */
+  .notif {
+    position: absolute; left: 10px; right: 10px; top: -110px; background: #fff; border: 2px solid #222; border-radius: 14px;
+    padding: 10px 12px; transition: top .3s; cursor: pointer; z-index: 20; box-shadow: 4px 4px 0 #222; color: #222;
+  }
+  .notif.show { top: 34px; }
+  .notif small { color: #666; }
+  .toast {
+    position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); background: #222; color: #fff;
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .alert-bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 30; }
+  .alert-bg.show { display: flex; }
+  .alert { background: #fff; color: #222; border: 2px solid #222; border-radius: 12px; padding: 18px; width: 270px; }
+  .alert h3 { margin: 0 0 6px; font-size: 17px; }
+  .alert .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+  /* Ionic component labels */
+  .labels [data-ion] { outline: 1.5px dashed #d33; outline-offset: 1px; }
+  .labels [data-ion]::before {
+    content: attr(data-ion); position: absolute; top: -9px; left: 4px; z-index: 15;
+    font: 600 9px/1.4 ui-monospace, Consolas, monospace; color: #d33; background: #fff;
+    padding: 0 3px; border: 1px solid #d33; border-radius: 3px; pointer-events: none; white-space: nowrap;
+  }
+  .labels .dot[data-ion]::before { top: -14px; left: -6px; }
+</style>
+</head>
+<body>
+
+<aside class="panel">
+  <h1>Omoide Yokocho</h1>
+  <p class="sub">Klickbares Wireframe · Modul 335</p>
+
+  <h2>Storyboard</h2>
+  <ol id="nav"></ol>
+
+  <h2>Ansicht</h2>
+  <label><input type="checkbox" id="lbl" checked> Ionic-Komponenten anzeigen</label>
+
+  <h2>Simulation</h2>
+  <label for="simNote" style="display:block">Distanz simulieren für:</label>
+  <select id="simNote"></select>
+  <input type="range" id="simDist" min="0" max="500" step="1">
+  <div class="small" id="simOut"></div>
+  <button class="btn outline btn" id="simNotif">Benachrichtigung auslösen</button>
+  <div class="small">Unter 25 m wird die Notiz entsperrt und (falls aktiviert) eine Benachrichtigung gezeigt.</div>
+</aside>
+
+<div class="phone" id="phone">
+  <div class="statusbar"><span>9:41</span><span>📶 🔋</span></div>
+  <div id="screen"></div>
+  <div class="notif" id="notif" data-ion="LocalNotification"></div>
+  <div class="toast" id="toast" data-ion="ion-toast"></div>
+  <div class="alert-bg" id="alertBg">
+    <div class="alert" data-ion="ion-alert">
+      <h3>Notiz löschen?</h3>
+      <div class="muted" id="alertText"></div>
+      <div class="row">
+        <button class="btn outline" id="alertNo">Abbrechen</button>
+        <button class="btn danger" id="alertYes">Löschen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const RADIUS = 25;     // unlock radius in metres
+  const MAX_DIST = 500;  // outer ring of the compass
+  const HEADING = 30;    // simulated viewing direction in degrees
+
+  const state = {
+    screen: 'compass', tab: 'compass', currentId: null, editingId: null, media: 'Foto', mediaTaken: false,
+    settings: { username: 'bawan', dark: false, vibration: true, notifications: true },
+    notified: new Set(),
+    notes: [
+      { id: 1, title: 'Erster Schnee', content: 'Hier lag dieses Jahr zum ersten Mal Schnee. Alles war still.', media: 'Foto', dist: 18, bearing: 50, date: '12.01.2026' },
+      { id: 2, title: 'Kaffee nach der Prüfung', content: 'Bestanden! Der beste Cappuccino meines Lebens.', media: 'Sprachnachricht', dist: 140, bearing: 210, date: '03.06.2026' },
+      { id: 3, title: 'Sonnenuntergang am See', content: 'Orange, dann rosa, dann lila. 20 Minuten nur geschaut.', media: 'Video', dist: 420, bearing: 300, date: '21.08.2026' },
+    ],
+  };
+  let nextId = 4;
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const note = (id) => state.notes.find((n) => n.id === id);
+  const fmt = (d) => (d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m');
+
+  const STORYBOARD = [
+    ['compass', '1 · Kompass (Startseite)'],
+    ['create', '2 · Notiz erstellen'],
+    ['detail', '3 · Notiz-Detail'],
+    ['list', '4 · Meine Notizen'],
+    ['settings', '5 · Einstellungen'],
+    ['notif', '6 · Benachrichtigung'],
+  ];
+
+  /* ---------- Shared pieces ---------- */
+  function header(title, back) {
+    return `<div class="header" data-ion="ion-header / ion-toolbar">
+      ${back ? `<button class="back" data-ion="ion-back-button" onclick="goBack()">←</button>` : ''}
+      <span>${title}</span></div>`;
+  }
+  function tabbar() {
+    const t = (id, ic, label) => `<button class="${state.tab === id ? 'on' : ''}" onclick="go('${id}')"><span class="ic">${ic}</span>${label}</button>`;
+    return `<div class="tabbar" data-ion="ion-tab-bar">${t('compass', '🧭', 'Kompass')}${t('list', '☰', 'Meine Notizen')}${t('settings', '⚙', 'Einstellungen')}</div>`;
+  }
+
+  /* ---------- Screens ---------- */
+  function compass() {
+    const C = 140, R = 122;
+    const dots = state.notes.map((n) => {
+      const r = Math.min(n.dist / MAX_DIST, 1) * R;
+      const a = ((n.bearing - HEADING) * Math.PI) / 180;
+      const x = C + r * Math.sin(a), y = C - r * Math.cos(a);
+      const near = n.dist <= RADIUS;
+      return `<div class="dot ${near ? 'near' : ''}" style="left:${x}px;top:${y}px" title="${esc(n.title)}"
+        onclick="openNote(${n.id})" ${n.id === state.notes[0].id ? 'data-ion="Notiz-Punkt"' : ''}>${near ? '✓' : ''}<span>${fmt(n.dist)}</span></div>`;
+    }).join('');
+    const na = (-HEADING * Math.PI) / 180;
+    const nx = C + 130 * Math.sin(na) - 5, ny = C - 130 * Math.cos(na) - 10;
+
+    const nearest = Math.min(...state.notes.map((n) => n.dist), Infinity);
+    const strength = nearest === Infinity ? 0 : Math.max(0, Math.min(100, 100 - (nearest / MAX_DIST) * 100));
+    const label = strength > 95 ? 'maximal' : strength > 70 ? 'stark' : strength > 35 ? 'mittel' : 'schwach';
+
+    return header('Omoide Yokocho') + `
+      <div class="content">
+        <div class="info muted" data-ion="ion-text">
+          <span>📍 47.3769° N, 8.5417° E</span><span>Blick: ${HEADING}° NO</span>
+        </div>
+        <div class="dial" data-ion="Kompass (Geolocation + Sensoren)">
+          <div class="ring" style="inset:${R / 3 + 18}px"></div>
+          <div class="ring" style="inset:${(R * 2) / 3 - 22}px"></div>
+          <div class="north" style="left:${nx}px;top:${ny}px">N</div>
+          <div class="me">▲</div>
+          ${dots}
+        </div>
+        <div class="muted" style="text-align:center">Tippe auf einen Punkt, um die Erinnerung zu öffnen</div>
+        ${state.settings.vibration && state.notes.length ? `
+        <div class="vib" data-ion="Haptics">〰 Vibration: <b>${label}</b> (nächste Notiz ${fmt(nearest)})
+          <div class="bar"><div style="width:${strength}%"></div></div></div>` : ''}
+      </div>
+      <button class="fab" data-ion="ion-fab" onclick="newNote()">+</button>
+      ${tabbar()}`;
+  }
+
+  function create() {
+    const n = state.editingId ? note(state.editingId) : null;
+    const seg = ['Foto', 'Video', 'Sprachnachricht'].map((m) =>
+      `<button class="${state.media === m ? 'on' : ''}" onclick="setMedia('${m}')">${m === 'Sprachnachricht' ? 'Audio' : m}</button>`).join('');
+    const icon = { Foto: '📷', Video: '🎥', Sprachnachricht: '🎙' }[state.media];
+    const hint = state.media === 'Video' ? 'Kamera · max. 15 s' : state.media === 'Foto' ? 'Kamera' : 'Mikrofon';
+    return header(n ? 'Notiz bearbeiten' : 'Neue Notiz', true) + `
+      <div class="content">
+        <div class="field"><label>Titel *</label>
+          <input type="text" id="fTitle" data-ion="ion-input" placeholder="z.B. Erster Schnee" value="${n ? esc(n.title) : ''}"></div>
+        <div class="field"><label>Erinnerung</label>
+          <textarea id="fContent" data-ion="ion-textarea" placeholder="Was ist hier passiert?">${n ? esc(n.content) : ''}</textarea></div>
+        <div class="field"><label>Medien (optional)</label>
+          <div class="segment" data-ion="ion-segment">${seg}</div></div>
+        <div class="field box" data-ion="Camera / MediaRecorder" style="cursor:pointer" onclick="takeMedia()">
+          ${state.mediaTaken ? `${icon} ${state.media} aufgenommen ✓<br><small>Tippen zum Ersetzen</small>`
+                             : `${icon}<br>${state.media} aufnehmen<br><small>${hint}</small>`}
+        </div>
+        <div class="muted" data-ion="ion-chip" style="margin-bottom:14px">📍 ${n ? 'Ort bleibt unverändert' : 'Wird am aktuellen Standort gespeichert'}</div>
+        <button class="btn block" data-ion="ion-button" onclick="saveNote()">Speichern</button>
+      </div>`;
+  }
+
+  function detail() {
+    const n = note(state.currentId);
+    if (!n) return header('Notiz', true) + '<div class="content muted">Notiz nicht gefunden.</div>';
+    const open = n.dist <= RADIUS;
+    const pct = Math.max(0, Math.min(100, 100 - ((n.dist - RADIUS) / (MAX_DIST - RADIUS)) * 100));
+    const body = open ? `
+      <div class="card" data-ion="ion-card">
+        <div class="muted">🔓 Entsperrt · ${n.date}</div>
+        <p>${esc(n.content) || '<i class="muted">Kein Text</i>'}</p>
+        ${n.media ? `<div class="box" data-ion="ion-img / video / audio">${{ Foto: '📷', Video: '▶', Sprachnachricht: '🎙 ▶ 0:12' }[n.media]} ${n.media}</div>` : ''}
+      </div>
+      <div class="muted">Entfernst du dich über ${RADIUS} m, wird der Inhalt wieder verborgen.</div>` : `
+      <div class="card lock" data-ion="ion-card (gesperrt)">
+        <div class="big">🔒</div>
+        <div class="dist">noch ${fmt(n.dist - RADIUS)}</div>
+        <div class="muted">Diese Erinnerung öffnet sich erst, wenn du wieder dort bist.</div>
+        <div class="progress" data-ion="ion-progress-bar"><div style="width:${pct}%"></div></div>
+        <div class="muted">Erstellt am ${n.date}</div>
+      </div>
+      <button class="btn outline block" onclick="go('compass')">Auf dem Kompass zeigen</button>`;
+    return header(esc(n.title), true) + `<div class="content">${body}</div>`;
+  }
+
+  function list() {
+    const items = state.notes.map((n, i) => `
+      <div class="item" ${i === 0 ? 'data-ion="ion-item-sliding"' : ''}>
+        <div class="main" onclick="openNote(${n.id})">
+          <b>${n.dist <= RADIUS ? '🔓' : '🔒'} ${esc(n.title)}</b>
+          <span class="muted">${fmt(n.dist)} · ${n.date}${n.media ? ' · ' + n.media : ''}</span>
+        </div>
+        <div class="opts" ${i === 0 ? 'data-ion="ion-item-options"' : ''}>
+          <button onclick="editNote(${n.id})">✎</button>
+          <button class="del" onclick="askDelete(${n.id})">🗑</button>
+        </div>
+      </div>`).join('');
+    return header('Meine Notizen') + `
+      <div class="content">
+        <div class="muted" style="margin-bottom:10px">Erinnerungen von <b>${esc(state.settings.username || '–')}</b> · ${state.notes.length} Notizen</div>
+        <div data-ion="ion-list">${items || '<div class="box">Noch keine Erinnerungen.<br>Erstelle eine auf dem Kompass mit +</div>'}</div>
+      </div>${tabbar()}`;
+  }
+
+  function settings() {
+    const s = state.settings;
+    const row = (key, label, sub, first) => `
+      <div class="toggle-row"><div>${label}<div class="muted">${sub}</div></div>
+      <div class="switch ${s[key] ? 'on' : ''}" ${first ? 'data-ion="ion-toggle"' : ''} onclick="toggle('${key}')"></div></div>`;
+    return header('Einstellungen') + `
+      <div class="content">
+        <div class="field"><label>Benutzername (simulierter Login)</label>
+          <input type="text" data-ion="ion-input" value="${esc(s.username)}" oninput="state.settings.username=this.value"></div>
+        <div data-ion="ion-list">
+          ${row('dark', 'Dark Mode', 'Manuell umschalten', true)}
+          ${row('vibration', 'Vibration', 'Stärker, je näher eine Notiz ist')}
+          ${row('notifications', 'Benachrichtigungen', 'Wenn du an einer Erinnerung vorbeikommst')}
+        </div>
+        <div class="muted" style="margin-top:14px" data-ion="Preferences">Einstellungen werden lokal gespeichert.</div>
+      </div>${tabbar()}`;
+  }
+
+  /* ---------- Navigation ---------- */
+  const SCREENS = { compass, create, detail, list, settings };
+  const navStack = [];
+
+  function render() {
+    $('#screen').innerHTML = SCREENS[state.screen]();
+    $('#phone').classList.toggle('dark', state.settings.dark);
+    $('#nav').innerHTML = STORYBOARD.map(([id, label]) =>
+      `<li><button class="${state.screen === id ? 'active' : ''}" onclick="jump('${id}')">${label}</button></li>`).join('');
+    const sel = $('#simNote');
+    const prev = Number(sel.value) || state.currentId || (state.notes[0] && state.notes[0].id);
+    sel.innerHTML = state.notes.map((n) => `<option value="${n.id}" ${n.id === prev ? 'selected' : ''}>${esc(n.title)}</option>`).join('');
+    syncSlider();
+  }
+  function show(screen) { navStack.push(state.screen); state.screen = screen; render(); }
+  function go(tab) { state.tab = tab; state.screen = tab; navStack.length = 0; render(); }
+  function goBack() { state.screen = navStack.pop() || state.tab; render(); }
+  function openNote(id) { state.currentId = id; show('detail'); }
+  function newNote() { state.editingId = null; state.media = 'Foto'; state.mediaTaken = false; show('create'); }
+  function editNote(id) { const n = note(id); state.editingId = id; state.media = n.media || 'Foto'; state.mediaTaken = !!n.media; show('create'); }
+  function setMedia(m) { keepForm(); state.media = m; state.mediaTaken = false; render(); restoreForm(); }
+  function takeMedia() { keepForm(); state.mediaTaken = true; render(); restoreForm(); }
+
+  // Keep typed text when the create screen re-renders
+  let draft = null;
+  function keepForm() { draft = { t: $('#fTitle').value, c: $('#fContent').value }; }
+  function restoreForm() { if (draft) { $('#fTitle').value = draft.t; $('#fContent').value = draft.c; draft = null; } }
+
+  function saveNote() {
+    const title = $('#fTitle').value.trim(), content = $('#fContent').value.trim();
+    if (!title) { toast('Bitte einen Titel eingeben'); $('#fTitle').focus(); return; }
+    const media = state.mediaTaken ? state.media : null;
+    if (state.editingId) {
+      Object.assign(note(state.editingId), { title, content, media });
+      toast('Änderungen gespeichert');
+      goBack();
+    } else {
+      const d = new Date();
+      state.notes.unshift({ id: nextId++, title, content, media, dist: 0, bearing: 0,
+        date: `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}` });
+      toast('Erinnerung hier hinterlegt');
+      go('compass');
+    }
+  }
+
+  let deleteId = null;
+  function askDelete(id) { deleteId = id; $('#alertText').textContent = `«${note(id).title}» wird endgültig gelöscht.`; $('#alertBg').classList.add('show'); }
+  $('#alertNo').onclick = () => $('#alertBg').classList.remove('show');
+  $('#alertYes').onclick = () => {
+    state.notes = state.notes.filter((n) => n.id !== deleteId);
+    state.notified.delete(deleteId);
+    $('#alertBg').classList.remove('show');
+    toast('Notiz gelöscht');
+    render();
+  };
+
+  function toggle(key) { state.settings[key] = !state.settings[key]; render(); }
+
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  function notify(n) {
+    const el = $('#notif');
+    el.innerHTML = `<small>🔔 Omoide Yokocho · jetzt</small><br><b>Du bist an einem besonderen Ort</b><br>
+      Hier hast du «${esc(n.title)}» hinterlassen. Tippe, um die Erinnerung zu öffnen.`;
+    el.onclick = () => { el.classList.remove('show'); openNote(n.id); };
+    el.classList.add('show');
+    clearTimeout(notify.timer); notify.timer = setTimeout(() => el.classList.remove('show'), 6000);
+  }
+
+  // Storyboard jump from the side panel
+  function jump(id) {
+    if (id === 'notif') {
+      const n = note(Number($('#simNote').value)) || state.notes[0];
+      if (!n) { toast('Keine Notizen vorhanden'); return; }
+      go('compass'); notify(n); return;
+    }
+    if (id === 'create') { go('compass'); newNote(); return; }
+    if (id === 'detail') {
+      const n = note(Number($('#simNote').value)) || state.notes[0];
+      if (!n) { toast('Keine Notizen vorhanden'); return; }
+      go('compass'); openNote(n.id); return;
+    }
+    go(id);
+  }
+
+  /* ---------- Simulation ---------- */
+  function syncSlider() {
+    const n = note(Number($('#simNote').value));
+    $('#simDist').disabled = !n;
+    if (!n) { $('#simOut').textContent = 'Keine Notizen'; return; }
+    $('#simDist').value = Math.min(n.dist, 500);
+    $('#simOut').textContent = `${fmt(n.dist)} entfernt · ${n.dist <= RADIUS ? 'entsperrt 🔓' : 'gesperrt 🔒'}`;
+  }
+  $('#simNote').onchange = syncSlider;
+  $('#simDist').oninput = (e) => {
+    const n = note(Number($('#simNote').value)); if (!n) return;
+    n.dist = Number(e.target.value);
+    if (n.dist <= RADIUS) {
+      if (state.settings.notifications && !state.notified.has(n.id)) { state.notified.add(n.id); notify(n); }
+    } else {
+      state.notified.delete(n.id);
+    }
+    if (state.screen !== 'create') { $('#screen').innerHTML = SCREENS[state.screen](); }
+    syncSlider();
+  };
+  $('#simNotif').onclick = () => {
+    const n = note(Number($('#simNote').value));
+    if (!n) return;
+    if (!state.settings.notifications) { toast('Benachrichtigungen sind ausgeschaltet'); return; }
+    notify(n);
+  };
+
+  $('#lbl').onchange = (e) => document.body.classList.toggle('labels', e.target.checked);
+  document.body.classList.add('labels');
+  render();
+</script>
+</body>
+</html>

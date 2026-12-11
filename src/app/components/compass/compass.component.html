@@ -1,14 +1,64 @@
-<svg viewBox="0 0 300 300" class="compass" role="group" aria-label="Kompass mit deinen Erinnerungen">
-  <circle class="face" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius + 12" />
+<!-- viewBox starts at the edge of the dial (radius 140 around 150/150), so it uses the full width -->
+<svg #svg viewBox="10 10 280 280" class="compass" role="group" aria-label="Kompass mit deinen Erinnerungen">
+  <defs>
+    <radialGradient id="oy-sky" cx="50%" cy="50%" r="50%">
+      <stop offset="0" class="sky-inner" />
+      <stop offset="1" class="sky-outer" />
+    </radialGradient>
+    <radialGradient id="oy-lantern-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" class="glow-inner" />
+      <stop offset="1" class="glow-outer" />
+    </radialGradient>
+    <!-- Lantern paper, lit from inside: warm core, deep red edges -->
+    <radialGradient id="oy-lantern-paper" cx="50%" cy="54%" r="58%">
+      <stop offset="0" stop-color="#ffb070" />
+      <stop offset="0.35" stop-color="#f06a45" />
+      <stop offset="0.75" stop-color="#cc3d29" />
+      <stop offset="1" stop-color="#8f2618" />
+    </radialGradient>
+    <!-- Soft sheen on the upper left of the paper -->
+    <radialGradient id="oy-lantern-sheen" cx="34%" cy="30%" r="40%">
+      <stop offset="0" stop-color="#fff4e0" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#fff4e0" stop-opacity="0" />
+    </radialGradient>
+    <!-- Lacquer rings: dark with a light edge on top -->
+    <linearGradient id="oy-lantern-lacquer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4560" />
+      <stop offset="0.35" stop-color="#1e1b2e" />
+      <stop offset="1" stop-color="#0e0c16" />
+    </linearGradient>
+    <clipPath id="oy-lantern-clip" clipPathUnits="userSpaceOnUse">
+      <path [attr.d]="lanternBody" />
+    </clipPath>
+    <radialGradient id="oy-orb" cx="50%" cy="50%" r="50%">
+      <stop offset="0" class="orb-inner" />
+      <stop offset="1" class="orb-outer" />
+    </radialGradient>
+    <filter id="oy-blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" />
+    </filter>
+  </defs>
 
-  <!-- Own position: the arrow always points straight ahead (drawn below the note dots) -->
-  <path class="me" d="M150 134 L160 162 L150 156 L140 162 Z" />
+  <!-- Night sky -->
+  <!-- Night sky: ends at the gold ring, so the ring is the edge of the compass (light and dark mode) -->
+  <circle class="sky" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius + 1" fill="url(#oy-sky)" />
 
-  <!-- Everything in this group turns with the viewing direction -->
+  <!-- Sky, ring and directions: turn with the viewing direction -->
   <g [attr.transform]="dialTransform()">
+    @for (star of stars; track $index) {
+      <circle
+        class="star"
+        [attr.cx]="star.x"
+        [attr.cy]="star.y"
+        [attr.r]="star.r"
+        [style.animation-delay.s]="star.delay"
+      />
+    }
+
+    <circle class="ring-glow" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius" filter="url(#oy-blur)" />
     <circle class="ring" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius" />
+    <circle class="ring-inner" [attr.cx]="center" [attr.cy]="center" [attr.r]="radius - 13" />
     <circle class="mid" [attr.cx]="center" [attr.cy]="center" [attr.r]="midRadius" />
-    <circle class="unlock-zone" [attr.cx]="center" [attr.cy]="center" [attr.r]="unlockRadius" />
 
     @for (tick of ticks; track $index) {
       <line
@@ -22,43 +72,138 @@
     }
 
     @for (cardinal of cardinals; track cardinal.label) {
-      <text
-        class="cardinal"
-        [class.north]="cardinal.north"
-        [attr.x]="cardinal.x"
-        [attr.y]="cardinal.y"
-        [attr.transform]="'rotate(' + uprightRotation() + ' ' + cardinal.x + ' ' + cardinal.y + ')'"
-      >
-        {{ cardinal.label }}
-      </text>
+      <g class="cardinal" [class.north]="cardinal.north" [attr.transform]="cardinal.transform">
+        <text class="kanji" [attr.y]="cardinal.north ? -2 : 0">{{ cardinal.kanji }}</text>
+        <!-- Only north gets a Latin letter, as a quiet hint for people who do not read kanji -->
+        @if (cardinal.north) {
+          <text class="latin" y="10">N</text>
+        }
+      </g>
     }
+  </g>
 
+  <!-- Fixed marker at the top: this is where the user is looking (does not turn) -->
+  <path class="heading-marker" d="M150 29 L143.5 14 L156.5 14 Z" aria-hidden="true" />
+
+  <!--
+    Lantern in the centre (does not turn): the body is the unlock zone.
+    Without unlocked notes the needle points north; otherwise the lantern shows how many notes it holds.
+  -->
+  @let unlocked = unlockedNotes().length;
+  <g
+    class="lantern"
+    [class.lit]="unlocked > 0"
+    [class.flare]="flare()"
+    [attr.role]="unlocked ? 'button' : null"
+    [attr.tabindex]="unlocked ? 0 : null"
+    [attr.aria-hidden]="unlocked ? null : 'true'"
+    [attr.aria-label]="
+      unlocked === 1
+        ? 'Erinnerung öffnen: ' + unlockedNotes()[0].note.title
+        : unlocked + ' Erinnerungen entsperrt, nächste öffnen'
+    "
+    (click)="openLitNote()"
+    (keydown.enter)="openLitNote()"
+  >
+    <circle class="lantern-glow" [attr.cx]="center" [attr.cy]="center" r="62" fill="url(#oy-lantern-glow)" />
+    <g [attr.transform]="lanternTransform">
+      <!-- Hanging ring and cord -->
+      <line class="ink cord" x1="512" y1="150" x2="512" y2="178" />
+      <circle class="ink hanger" cx="512" cy="202" r="22" />
+      <line class="ink cord" x1="512" y1="224" x2="512" y2="252" />
+
+      <!-- Paper body with hoops, seams and sheen (clipped to the body) -->
+      <path class="body" [attr.d]="lanternBody" fill="url(#oy-lantern-paper)" />
+      <g clip-path="url(#oy-lantern-clip)">
+        @for (seam of seams; track $index) {
+          <path class="seam" [attr.d]="seam" />
+        }
+        @for (rib of ribs; track $index) {
+          <path class="rib" [attr.d]="rib" />
+        }
+        <path [attr.d]="lanternBody" fill="url(#oy-lantern-sheen)" />
+      </g>
+
+      <!-- Lacquer rings, both in front of the paper -->
+      <rect class="cap" x="378" y="250" width="268" height="42" rx="12" fill="url(#oy-lantern-lacquer)" />
+      <rect class="cap-shine" x="394" y="256" width="236" height="5" rx="2.5" />
+      <rect class="cap" x="378" y="748" width="268" height="42" rx="12" fill="url(#oy-lantern-lacquer)" />
+      <rect class="cap-shine" x="394" y="754" width="236" height="5" rx="2.5" />
+
+      <!-- Tassel with a gold bead -->
+      <line class="tassel-cord" x1="512" y1="790" x2="512" y2="812" />
+      <circle class="tassel-bead" cx="512" cy="824" r="15" />
+      <path
+        class="tassel"
+        d="M500 838 L490 902 M507 840 L503 906 M512 840 L512 908 M517 840 L521 906 M524 838 L534 902"
+      />
+    </g>
+    @if (unlocked > 0) {
+      <!-- Number of memories the lantern holds -->
+      <text class="count" [class.small]="unlocked > 9" [attr.x]="center" [attr.y]="center">{{ unlocked }}</text>
+    } @else {
+      <!-- Compass needle: turns with the dial, so the light tip always points to 北 (north) -->
+      <g [attr.transform]="dialTransform() + ' ' + lanternTransform">
+        <path class="needle-north" d="M512 360 L566 520 L458 520 Z" />
+        <path class="needle-south" d="M512 680 L566 520 L458 520 Z" />
+        <circle class="needle-pin" cx="512" cy="520" r="18" />
+      </g>
+    }
+  </g>
+
+  <!-- A memory that was just left: its light flies in an arc from the + button into the lantern -->
+  @if (arrivalStart(); as start) {
+    <g class="arrival" [attr.transform]="'translate(' + center + ' ' + center + ')'" aria-hidden="true">
+      <g class="arrival-x" [style.--from-x]="start.x">
+        <g
+          class="arrival-y"
+          [style.--from-y]="start.y"
+          (animationend)="$event.target === $event.currentTarget && land()"
+        >
+          <circle class="halo" r="16" fill="url(#oy-orb)" />
+          <circle class="core" r="5.5" />
+        </g>
+      </g>
+    </g>
+  }
+
+  <!-- Notes as floating lights: turn with the viewing direction, drawn above the lantern -->
+  <g [attr.transform]="dialTransform()">
     @for (dot of dots(); track dot.id) {
+      <!-- Consumed: flies into the lantern when the user arrives. Released: flies back out when leaving. -->
       <g
         class="note"
-        [class.unlocked]="dot.unlocked"
         [class.out-of-range]="dot.outOfRange"
-        [attr.transform]="'translate(' + dot.x + ' ' + dot.y + ')'"
+        [style.transform]="'translate(' + dot.x + 'px, ' + dot.y + 'px)'"
+        [style.--to-center-x]="dot.toCenterX"
+        [style.--to-center-y]="dot.toCenterY"
+        [animate.enter]="dot.released ? 'released' : ''"
+        (animate.leave)="onDotLeave($event, dot.id)"
         role="button"
         tabindex="0"
         [attr.aria-label]="dot.title + ', ' + dot.label"
         (click)="noteSelected.emit(dot.id)"
         (keydown.enter)="noteSelected.emit(dot.id)"
       >
-        <circle class="hit" r="18" />
-        <circle class="dot" r="9" />
-        <g [attr.transform]="'rotate(' + uprightRotation() + ')'">
-          @if (dot.unlocked) {
-            <path class="check" d="M-4 0 L-1 3 L4 -3" />
-          }
-          <text class="distance" y="22">{{ dot.label }}</text>
-        </g>
+        <!-- Invisible tap area, about 50 px on screen, so a light is easy to hit while walking -->
+        <circle class="hit" r="22" />
+        <circle class="halo" r="13" fill="url(#oy-orb)" />
+        <circle class="core" r="5" />
+        <!-- Distance label beside the dot (placed so it does not overlap), kept upright -->
+        @if (dot.labelOffset; as offset) {
+          <g [attr.transform]="'translate(' + offset.x + ' ' + offset.y + ') rotate(' + uprightRotation() + ')'">
+            <text class="distance">{{ dot.label }}</text>
+          </g>
+        }
       </g>
     }
   </g>
 </svg>
 
-<div class="legend" aria-hidden="true">
-  <span>Innerer Kreis: {{ midLabel }}</span>
-  <span>Rand: {{ rangeLabel }}+</span>
-</div>
+@if (showLegend()) {
+  <div class="legend" aria-hidden="true">
+    <span>Laterne: {{ unlockLabel }}</span>
+    <span>Kreis: {{ midLabel }}</span>
+    <span>Rand: {{ rangeLabel }} – {{ hideLabel }}</span>
+  </div>
+}

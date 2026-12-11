@@ -24,34 +24,72 @@ const C = {
 };
 
 /**
- * Red paper lantern with a compass needle, drawn in a 1024 × 1024 box.
- * The lantern itself spans y 150–900 (centre y 525) and x 276–748.
+ * Japanese paper lantern (chōchin) with a compass needle, drawn in a 1024 × 1024 box.
+ * Same drawing as the lantern in the compass (src/app/components/compass/).
+ * Body: centre 512/520, half width 236, from y 282 to 758. The whole lantern spans y 150–908 (centre y ≈ 525).
  */
+const LANTERN_BODY =
+  'M394 282 C300 300 276 400 276 520 C276 640 300 740 394 758 Q512 770 630 758 ' +
+  'C724 740 748 640 748 520 C748 400 724 300 630 282 Q512 270 394 282 Z';
+
 function lantern({ glow = true } = {}) {
-  const ribs = [-150, -90, -30, 30, 90, 150]
+  // Bamboo hoops (front half of a flat ellipse) and faint paper seams
+  const ribs = [-195, -130, -65, 0, 65, 130, 195]
     .map((dy) => {
-      const half = Math.sqrt(1 - (dy / 250) ** 2) * 228;
-      return `<path d="M${512 - half} ${520 + dy} Q512 ${520 + dy + 26} ${512 + half} ${520 + dy}" fill="none" stroke="${C.redDark}" stroke-width="7" stroke-opacity="0.55"/>`;
+      const half = 240 * Math.sqrt(Math.max(0, 1 - (dy / 265) ** 2));
+      const y = 520 + dy;
+      return `<path d="M${512 - half} ${y} A${half} ${half * 0.12} 0 0 0 ${512 + half} ${y}" fill="none" stroke="#7d2215" stroke-width="6" stroke-opacity="0.4"/>`;
     })
     .join('');
+  const seams = [-0.62, -0.22, 0.22, 0.62]
+    .map(
+      (k) =>
+        `<path d="M512 276 Q${512 + 2 * k * 236} 520 512 764" fill="none" stroke="#7d2215" stroke-width="3" stroke-opacity="0.18"/>`,
+    )
+    .join('');
+  const cap = (y) => `
+    <rect x="378" y="${y}" width="268" height="42" rx="12" fill="url(#lacquer)"/>
+    <rect x="394" y="${y + 6}" width="236" height="5" rx="2.5" fill="#fff4e0" opacity="0.18"/>`;
   return `
     <defs>
       <radialGradient id="glow" cx="50%" cy="50%" r="50%">
         <stop offset="0" stop-color="${C.amberLight}" stop-opacity="0.55"/>
         <stop offset="1" stop-color="${C.amber}" stop-opacity="0"/>
       </radialGradient>
-      <radialGradient id="paperLight" cx="42%" cy="40%" r="65%">
-        <stop offset="0" stop-color="${C.redLight}"/>
-        <stop offset="1" stop-color="${C.red}"/>
+      <radialGradient id="paperLight" cx="50%" cy="54%" r="58%">
+        <stop offset="0" stop-color="#ffb070"/>
+        <stop offset="0.35" stop-color="#f06a45"/>
+        <stop offset="0.75" stop-color="#cc3d29"/>
+        <stop offset="1" stop-color="#8f2618"/>
       </radialGradient>
+      <radialGradient id="sheen" cx="34%" cy="30%" r="40%">
+        <stop offset="0" stop-color="#fff4e0" stop-opacity="0.45"/>
+        <stop offset="1" stop-color="#fff4e0" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4a4560"/>
+        <stop offset="0.35" stop-color="#1e1b2e"/>
+        <stop offset="1" stop-color="#0e0c16"/>
+      </linearGradient>
+      <clipPath id="body"><path d="${LANTERN_BODY}"/></clipPath>
     </defs>
     ${glow ? '<circle cx="512" cy="520" r="420" fill="url(#glow)"/>' : ''}
-    <line x1="512" y1="150" x2="512" y2="262" stroke="${C.ink}" stroke-width="12"/>
-    <rect x="402" y="250" width="220" height="44" rx="14" fill="${C.ink}"/>
-    <ellipse cx="512" cy="520" rx="236" ry="252" fill="url(#paperLight)"/>
-    ${ribs}
-    <rect x="402" y="748" width="220" height="44" rx="14" fill="${C.ink}"/>
-    <path d="M490 792 L478 890 M512 792 L512 900 M534 792 L546 890" stroke="${C.amber}" stroke-width="10" stroke-linecap="round"/>
+    <g fill="none" stroke="#b8862f" stroke-linecap="round">
+      <line x1="512" y1="150" x2="512" y2="178" stroke-width="10"/>
+      <circle cx="512" cy="202" r="22" stroke-width="11"/>
+      <line x1="512" y1="224" x2="512" y2="252" stroke-width="10"/>
+    </g>
+    <path d="${LANTERN_BODY}" fill="url(#paperLight)"/>
+    <g clip-path="url(#body)">
+      ${seams}
+      ${ribs}
+      <path d="${LANTERN_BODY}" fill="url(#sheen)"/>
+    </g>
+    ${cap(250)}
+    ${cap(748)}
+    <line x1="512" y1="790" x2="512" y2="812" stroke="${C.red}" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="512" cy="824" r="15" fill="${C.amber}" stroke="#9a5b0e" stroke-width="3"/>
+    <path d="M500 838 L490 902 M507 840 L503 906 M512 840 L512 908 M517 840 L521 906 M524 838 L534 902" fill="none" stroke="${C.red}" stroke-width="7" stroke-linecap="round"/>
     <path d="M512 360 L566 520 L458 520 Z" fill="${C.paper}"/>
     <path d="M512 680 L566 520 L458 520 Z" fill="${C.ink}" fill-opacity="0.6"/>
     <circle cx="512" cy="520" r="18" fill="${C.amber}"/>`;
@@ -87,7 +125,7 @@ const iconForeground = (size) => `
 /** Browser favicon: only the lantern, filling the whole square, transparent background. */
 const favicon = (size) => `
   <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024">
-    <g transform="translate(512 512) scale(1.34) translate(-512 -525)">${lantern({ glow: false })}</g>
+    <g transform="translate(512 512) scale(1.3) translate(-512 -529)">${lantern({ glow: false })}</g>
   </svg>`;
 
 /** Splash screen 2732 × 2732: lantern, name and Japanese name, light or dark. */

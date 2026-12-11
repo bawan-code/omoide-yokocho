@@ -9,3 +9,51 @@
   text-align: center;
   color: var(--ion-color-medium);
 }
+
+.section-title {
+  margin: 20px 16px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+
+  &.here {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--oy-text-accent, var(--ion-color-primary));
+
+    ion-icon {
+      font-size: 16px;
+      color: var(--ion-color-secondary);
+    }
+  }
+}
+
+/* Every note is a card (theme/memory-card.scss), unlocked ones are tinted amber with a glowing lantern badge */
+.memory-list {
+  padding: 10px 16px 8px;
+  background: transparent;
+  // ion-list clips its content by default, which would cut off the card shadows
+  contain: none;
+  overflow: visible;
+
+  .memory-card {
+    margin-bottom: 12px;
+  }
+}
+
+/* Editing and deleting are behind a swipe: a quiet hint under the summary */
+.swipe-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 16px 0;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 13px;
+  }
+}

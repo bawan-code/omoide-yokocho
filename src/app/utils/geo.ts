@@ -7,8 +7,17 @@ export interface LatLng {
 /** A note can only be opened within this distance (GPS is often 5–20 m inaccurate). */
 export const UNLOCK_RADIUS_M = 25;
 
+/**
+ * A position is precise enough to leave a memory if it is accurate to this many metres.
+ * With a worse fix the memory could end up so far off that it cannot be opened at the real place later.
+ */
+export const GOOD_ACCURACY_M = 20;
+
 /** Notes further away than this are drawn on the outer edge of the compass. */
 export const COMPASS_RANGE_M = 500;
+
+/** Notes further away than this are not shown on the compass at all. */
+export const COMPASS_HIDE_M = 1000;
 
 const EARTH_RADIUS_M = 6_371_000;
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;

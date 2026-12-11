@@ -1,7 +1,26 @@
-.hint {
-  display: block;
-  padding: 0 20px;
-  font-size: 0.85rem;
+/* Where the memory is left (card style from theme/memory-card.scss) */
+.memory-card.place {
+  margin: 16px 16px 0;
+
+  .memory-badge ion-spinner {
+    width: 22px;
+    height: 22px;
+    color: var(--ion-color-tertiary);
+  }
+}
+
+/* Imprecise position: amber tint and amber text, like a gentle warning */
+.memory-card.place.warn {
+  --mc-background:
+    linear-gradient(100deg, rgba(var(--ion-color-secondary-rgb), 0.18), rgba(var(--ion-color-secondary-rgb), 0.05) 65%),
+    var(--ion-item-background);
+  --mc-border: rgba(var(--ion-color-secondary-rgb), 0.7);
+  --mc-meta: var(--oy-text-amber);
+
+  .memory-badge {
+    background: rgba(var(--ion-color-secondary-rgb), 0.22);
+    color: var(--oy-text-amber);
+  }
 }
 
 .actions {
